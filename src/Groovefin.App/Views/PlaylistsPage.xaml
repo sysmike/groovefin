@@ -72,20 +72,7 @@
                         <ColumnDefinition Width="2*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Grid
-                        Width="{ThemeResource ListThumbnailSize}"
-                        Height="{ThemeResource ListThumbnailSize}"
-                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                        CornerRadius="{StaticResource ControlCornerRadius}">
-                        <FontIcon
-                            FontSize="16"
-                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                            Glyph="&#xE8FD;" />
-                        <Image
-                            controls:Artwork.Request="{x:Bind conv:Covers.Thumbnail(Image)}"
-                            AutomationProperties.AccessibilityView="Raw"
-                            Stretch="UniformToFill" />
-                    </Grid>
+                    <controls:RowCover Glyph="&#xE8FD;" Request="{x:Bind conv:Covers.Thumbnail(Image)}" />
                     <Grid Grid.Column="1" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

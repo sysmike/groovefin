@@ -580,11 +580,5 @@ public sealed partial class StatisticsViewModel : ObservableObject
     }
 
     /// <summary>A heart was toggled elsewhere (now playing bar, favourites page, a context menu).</summary>
-    private void OnFavouriteChanged(FavouriteChangedMessage message)
-    {
-        foreach (var item in _songs.Where(s => s.Track.Id == message.ItemId))
-        {
-            item.IsFavourite = message.IsFavourite;
-        }
-    }
+    private void OnFavouriteChanged(FavouriteChangedMessage message) => _songs.Follow(message);
 }

@@ -209,11 +209,5 @@ public sealed partial class MixViewModel(
     }
 
     /// <summary>A heart was toggled elsewhere (now playing bar, favourites page, a context menu).</summary>
-    private void OnFavouriteChanged(FavouriteChangedMessage message)
-    {
-        foreach (var item in Entries.Where(e => e.Track.Id == message.ItemId))
-        {
-            item.IsFavourite = message.IsFavourite;
-        }
-    }
+    private void OnFavouriteChanged(FavouriteChangedMessage message) => Entries.Follow(message);
 }
