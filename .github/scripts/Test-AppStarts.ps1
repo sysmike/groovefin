@@ -1232,8 +1232,8 @@ try {
         $height
     }
     $cardHeight = Get-GenreItemHeight
-    $rowHeight = Switch-GenresView 'GenresListViewToggle' { param($h) $h -gt 0 -and $h -lt 70 } 'List view'
-    $null = Switch-GenresView 'GenresGridViewToggle' { param($h) $h -ge 80 } 'Grid view'
+    $rowHeight = Switch-GenresView 'ListViewToggle' { param($h) $h -gt 0 -and $h -lt 70 } 'List view'
+    $null = Switch-GenresView 'GridViewToggle' { param($h) $h -ge 80 } 'Grid view'
     Write-Output "List view shows the genres as rows ('Genre': $rowHeight px high, $cardHeight px as a card), and Grid view shows the cards again."
 
     Select-Navigation 'Artists'
@@ -1495,7 +1495,7 @@ try {
     # opens the playlist below. Pressed with the keyboard, as a user does, so its Click handler runs.
     $tileHeight = (Get-Bounds $playlistTile).Height
     Add-Type -AssemblyName System.Windows.Forms
-    (Find-ById 'PlaylistsListViewToggle').SetFocus()
+    (Find-ById 'ListViewToggle').SetFocus()
     [System.Windows.Forms.SendKeys]::SendWait(' ')
     $until = (Get-Date).AddSeconds(10)
     do {
