@@ -200,15 +200,6 @@
                 BorderThickness="0,0,0,1"
                 ColumnSpacing="16"
                 Visibility="{x:Bind ViewModel.HasTracks, Mode=OneWay}">
-                <Grid.Resources>
-                    <!--  The Songs page's column grips, without the dragging: the album's columns are fixed. In the middle of the gap after the column.  -->
-                    <Style x:Key="ColumnDividerStyle" TargetType="Rectangle">
-                        <Setter Property="Width" Value="1" />
-                        <Setter Property="Margin" Value="0,8,-8,8" />
-                        <Setter Property="HorizontalAlignment" Value="Right" />
-                        <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                    </Style>
-                </Grid.Resources>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="32" />
                     <ColumnDefinition Width="*" />

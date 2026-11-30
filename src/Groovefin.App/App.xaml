@@ -29,6 +29,24 @@
             <Thickness x:Key="TrackRowPadding">0,6</Thickness>
             <x:Double x:Key="TableRowHeight">36</x:Double>
 
+            <!--
+                A track table's header (album, playlist, favourites, On repeat, mixes, statistics): a divider in the
+                middle of the gap after each column, as the Songs page's grips, and the column's name.
+            -->
+            <Style x:Key="ColumnDividerStyle" TargetType="Rectangle">
+                <Setter Property="Width" Value="1" />
+                <Setter Property="Margin" Value="0,8,-8,8" />
+                <Setter Property="HorizontalAlignment" Value="Right" />
+                <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            </Style>
+            <Style
+                x:Key="ColumnLabelStyle"
+                BasedOn="{StaticResource BodyStrongTextBlockStyle}"
+                TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+
             <!--  A table's column header that sorts on click (Songs, album tracks).  -->
             <Style
                 x:Key="ColumnHeaderButtonStyle"
