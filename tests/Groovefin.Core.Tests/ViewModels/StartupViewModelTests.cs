@@ -9,9 +9,7 @@ public sealed class StartupViewModelTests
 {
     private readonly IStartupRegistration _startup = Substitute.For<IStartupRegistration>();
     private readonly InMemorySettingsService _settings = new();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
-
-    public StartupViewModelTests() => _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
+    private readonly IStringResources _strings = TestStrings.Keys();
 
     private StartupViewModel CreateSut() => new(_startup, _settings, _strings);
 

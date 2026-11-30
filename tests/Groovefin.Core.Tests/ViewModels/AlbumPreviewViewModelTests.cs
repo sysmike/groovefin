@@ -25,12 +25,11 @@ public sealed class AlbumPreviewViewModelTests
     private readonly ILibraryService _library = Substitute.For<ILibraryService>();
     private readonly IPlayer _player = Substitute.For<IPlayer>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly AlbumPreviewViewModel _sut;
 
     public AlbumPreviewViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Album_TrackCount").Returns("{0} tracks");
         _strings.GetString("Album_Disc").Returns("Disc {0}");
         _strings.GetString("Duration_Minutes").Returns("{0} min");

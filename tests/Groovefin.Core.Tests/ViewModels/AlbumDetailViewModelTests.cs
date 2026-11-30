@@ -32,12 +32,11 @@ public sealed class AlbumDetailViewModelTests
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
     private readonly WeakReferenceMessenger _messenger = new();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly IPlayer _player = Substitute.For<IPlayer>();
 
     public AlbumDetailViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Album_TrackCount").Returns("{0} tracks");
         _strings.GetString("Album_TrackCountOne").Returns("{0} track");
         _strings.GetString("Album_Disc").Returns("Disc {0}");

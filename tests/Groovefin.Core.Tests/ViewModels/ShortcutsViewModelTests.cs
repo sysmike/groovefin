@@ -8,13 +8,12 @@ namespace Groovefin.Core.Tests.ViewModels;
 public sealed class ShortcutsViewModelTests : IDisposable
 {
     private readonly InMemorySettingsService _settings = new();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly ShortcutService _shortcuts;
     private readonly ShortcutsViewModel _sut;
 
     public ShortcutsViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Key_Ctrl").Returns("Ctrl");
         _strings.GetString("Key_Alt").Returns("Alt");
         _strings.GetString("Key_Right").Returns("Right");

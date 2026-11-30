@@ -33,8 +33,7 @@ public sealed class LyricsViewModelTests : IDisposable
         _player.Engine.Returns(_engine);
         _player.Queue.Returns(new QueueManager());
         _lyrics.GetLyricsAsync("t1", Arg.Any<CancellationToken>()).Returns(Synced);
-        var strings = Substitute.For<IStringResources>();
-        strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
+        var strings = TestStrings.Keys();
         strings.GetString("Lyrics_OffsetValue").Returns("{0} s");
         _sut = new LyricsViewModel(_player, _lyrics, _settings, _errors, strings);
     }

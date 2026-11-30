@@ -36,7 +36,7 @@ public sealed class NowPlayingViewModelTests : IDisposable
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
     private readonly WeakReferenceMessenger _messenger = new();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly InMemorySettingsService _settings = new();
     private readonly NowPlayingViewModel _sut;
     private readonly List<string?> _changed = [];
@@ -45,7 +45,6 @@ public sealed class NowPlayingViewModelTests : IDisposable
     {
         _player.Queue.Returns(_queue);
         _player.Engine.Returns(_engine);
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _sut = new NowPlayingViewModel(_player, new FavouritesService(_library, _messenger, _errors), _messenger, _navigation, _strings, _settings) { DisplayScale = 2 };
         _sut.PropertyChanged += (_, e) => _changed.Add(e.PropertyName);
     }

@@ -16,13 +16,12 @@ public sealed class ServersViewModelTests
     private readonly IServerManager _servers = Substitute.For<IServerManager>();
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly IServerDiscovery _discovery = Substitute.For<IServerDiscovery>();
     private IDispatcher _dispatcher = new ImmediateDispatcher();
 
     public ServersViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _servers.Servers.Returns([Alpha, Beta]);
         _servers.ActiveServer.Returns(Alpha);
     }

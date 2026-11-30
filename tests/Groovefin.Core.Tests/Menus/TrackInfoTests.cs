@@ -10,11 +10,10 @@ public sealed class TrackInfoTests
     private static readonly DateTimeOffset Added = new(2024, 5, 1, 10, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Played = new(2026, 10, 27, 21, 15, 0, TimeSpan.Zero);
 
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
 
     public TrackInfoTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         foreach (var key in new[] { "Info_GainValue", "Info_BitrateValue", "Info_SampleRateValue", "Info_BitDepthValue", "Info_ChannelCount", "Info_ProviderId", "Size_Megabytes" })
         {
             _strings.GetString(key).Returns($"{key}({{0}})");

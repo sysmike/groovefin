@@ -23,7 +23,7 @@ public sealed class PlaylistDetailViewModelTests
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly ILibraryService _library = Substitute.For<ILibraryService>();
     private readonly WeakReferenceMessenger _messenger = new();
     private readonly InMemorySettingsService _settings = new();
@@ -31,7 +31,6 @@ public sealed class PlaylistDetailViewModelTests
 
     public PlaylistDetailViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Album_TrackCount").Returns("{0} tracks");
         _strings.GetString("Album_TrackCountOne").Returns("{0} track");
         _strings.GetString("Playlist_DeleteMessage").Returns("Delete {0}?");

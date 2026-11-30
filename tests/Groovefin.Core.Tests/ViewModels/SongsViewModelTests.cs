@@ -17,12 +17,11 @@ public sealed class SongsViewModelTests
     private readonly InMemorySettingsService _settings = new();
     private readonly IPlayer _player = Substitute.For<IPlayer>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly List<TrackQuery> _queries = [];
 
     public SongsViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         StubTracks(total: 450);
     }
 

@@ -23,7 +23,7 @@ public sealed class MixViewModelsTests : IDisposable
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly IMixEditor _editor = Substitute.For<IMixEditor>();
     private readonly IServerManager _servers = Substitute.For<IServerManager>();
     private readonly WeakReferenceMessenger _messenger = new();
@@ -34,7 +34,6 @@ public sealed class MixViewModelsTests : IDisposable
 
     public MixViewModelsTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Mixes_PlayName").Returns("Play {0}");
         _strings.GetString("OnRepeat_Plays").Returns("{0} plays");
         _servers.IsSignedIn.Returns(true);

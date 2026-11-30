@@ -12,11 +12,10 @@ public sealed class StreamQualityTests
     private static readonly StreamOptions Original = new(null, TranscodingCodec.Aac);
     private static readonly StreamOptions Remote = new(320, TranscodingCodec.Aac);
 
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
 
     public StreamQualityTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("StreamQuality_ConvertedShort").Returns("converted");
         _strings.GetString("StreamQuality_Downloaded").Returns("downloaded");
     }

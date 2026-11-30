@@ -31,8 +31,7 @@ public sealed class OfflineServicesTests : IDisposable
     {
         _client.Connection.Returns(new ServerConnection(new Uri("http://media:8096/"), "user1", "token"));
         _store = new JsonDownloadStore(new DownloadStoreOptions(_directory), NullLogger<JsonDownloadStore>.Instance);
-        var strings = Substitute.For<IStringResources>();
-        strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
+        var strings = TestStrings.Keys();
         _switch = new OfflineSwitch(_network, _settings);
         _mode = new OfflineMode(_switch, _notifications, strings, new ImmediateDispatcher());
         var answers = new OfflineAnswers(new OfflineCatalog(_client, _store), _mode, _switch);
@@ -253,8 +252,7 @@ public sealed class OfflineServicesTests : IDisposable
         var settings = new InMemorySettingsService();
         settings.Update(s => s with { Downloads = s.Downloads with { WorkOffline = true } });
         var notifications = Substitute.For<INotificationService>();
-        var strings = Substitute.For<IStringResources>();
-        strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
+        var strings = TestStrings.Keys();
         using var offline = new OfflineSwitch(_network, settings);
 
         using var mode = new OfflineMode(offline, notifications, strings, new ImmediateDispatcher());

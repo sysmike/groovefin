@@ -26,7 +26,7 @@ public sealed class OnRepeatViewModelTests : IDisposable
     private readonly IPlayer _player = Substitute.For<IPlayer>();
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly MemoryPlayHistoryStore _store = new();
     private readonly WeakReferenceMessenger _messenger = new();
     private readonly PlaybackReporting _reporting;
@@ -37,7 +37,6 @@ public sealed class OnRepeatViewModelTests : IDisposable
     {
         _engine = new FakePlaybackEngine(time: _time);
         _client.Connection.Returns(new ServerConnection(new Uri("https://jellyfin.example/"), "alice", "token"));
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("OnRepeat_Plays").Returns("{0} plays");
         _strings.GetString("OnRepeat_PlaylistName").Returns("On repeat {0}");
         _library.GetTracksAsync(Arg.Any<TrackQuery>(), Arg.Any<CancellationToken>()).Returns(new PagedResult<Track>([], 0, 0));

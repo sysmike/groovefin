@@ -16,13 +16,12 @@ public sealed class JumpListSyncTests : IDisposable
     private readonly IJumpList _jumpList = Substitute.For<IJumpList>();
     private readonly IPlaylistService _playlists = Substitute.For<IPlaylistService>();
     private readonly IServerManager _servers = Substitute.For<IServerManager>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly FavouritePlaylists _favourites;
     private readonly List<(IReadOnlyList<JumpListEntry> Tasks, string Group, IReadOnlyList<JumpListEntry> Playlists)> _sets = [];
 
     public JumpListSyncTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _servers.IsSignedIn.Returns(true);
         _servers.ActiveServer.Returns(new ServerProfile { Id = "s1", Name = "s1", Address = new Uri("https://music.example"), UserId = "u1" });
         _jumpList.SetAsync(Arg.Any<IReadOnlyList<JumpListEntry>>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<JumpListEntry>>())
