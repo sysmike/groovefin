@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using Groovefin.Core.Api;
 using Groovefin.Core.Downloads;
 using Groovefin.Core.Favourites;
-using Groovefin.Core.Formatting;
 using Groovefin.Core.Images;
 using Groovefin.Core.Models;
 using Groovefin.Core.Navigation;
@@ -22,44 +21,21 @@ namespace Groovefin.Core.ViewModels;
 /// A row of a playlist, in the album page's columns: position, title (after the album's cover, #262),
 /// artists, album, heart, length (#245).
 /// </summary>
-public sealed partial class PlaylistEntryItem(PlaylistEntry entry, bool isFavourite = false, ImageRequest? cover = null) : ObservableObject, ICurrentTrackRow
+public sealed partial class PlaylistEntryItem(PlaylistEntry entry, bool isFavourite = false, ImageRequest? cover = null) : SongRowItem(entry.Track, cover, isFavourite)
 {
     public PlaylistEntry Entry { get; } = entry;
-
-    /// <summary>Gets the cover of the track's album, or <see langword="null"/> for the placeholder.</summary>
-    public ImageRequest? Cover { get; } = cover;
-
-    Track ICurrentTrackRow.Track => Entry.Track;
-
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
 
     /// <summary>Gets or sets the 1-based position in the playlist; the view model renumbers after each edit.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Number), nameof(AccessibleName))]
     public partial int Position { get; set; }
 
-    /// <summary>Gets or sets the row's heart; kept in line with the server by the view model.</summary>
-    [ObservableProperty]
-    public partial bool IsFavourite { get; set; } = isFavourite;
-
     public string Number => Position > 0 ? Position.ToString(CultureInfo.CurrentCulture) : string.Empty;
 
-    public string Name => Entry.Track.Name;
-
-    public string Artist => string.Join(", ", Entry.Track.Artists.Select(a => a.Name));
-
-    public string Album => Entry.Track.AlbumName ?? string.Empty;
-
-    public string Duration => Durations.Track(Entry.Track.Duration);
+    public string Artist => ArtistNames;
 
     /// <summary>Gets the text Narrator reads, e.g. "3, Digital Love, Daft Punk, Discovery, 4:58".</summary>
-    public string AccessibleName => string.Join(", ", new[] { Number, Name, Artist, Album, Duration }.Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Number, Name, Artist, Album, Duration);
 }
 
 /// <summary>
@@ -397,13 +373,7 @@ public sealed partial class PlaylistDetailViewModel(
     }
 
     /// <summary>A heart was toggled elsewhere (now playing bar, favourites page, a context menu).</summary>
-    private void OnFavouriteChanged(FavouriteChangedMessage message)
-    {
-        foreach (var item in Entries.Where(e => e.Entry.Track.Id == message.ItemId))
-        {
-            item.IsFavourite = message.IsFavourite;
-        }
-    }
+    private void OnFavouriteChanged(FavouriteChangedMessage message) => Entries.Follow(message);
 
     partial void OnFilterTextChanged(string value)
     {
