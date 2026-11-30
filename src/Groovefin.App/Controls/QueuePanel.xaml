@@ -32,20 +32,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Grid
-                    Width="{ThemeResource ListThumbnailSize}"
-                    Height="{ThemeResource ListThumbnailSize}"
-                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                    CornerRadius="{StaticResource ControlCornerRadius}">
-                    <FontIcon
-                        FontSize="16"
-                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                        Glyph="&#xE8D6;" />
-                    <Image
-                        controls:Artwork.Request="{x:Bind Cover}"
-                        AutomationProperties.AccessibilityView="Raw"
-                        Stretch="UniformToFill" />
-                </Grid>
+                <controls:RowCover Glyph="&#xE8D6;" Request="{x:Bind Cover}" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock
                         MaxLines="1"

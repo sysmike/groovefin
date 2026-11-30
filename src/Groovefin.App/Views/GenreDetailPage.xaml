@@ -164,20 +164,7 @@
                                     <ColumnDefinition Width="32" />
                                     <ColumnDefinition Width="56" />
                                 </Grid.ColumnDefinitions>
-                                <Grid
-                                    Width="{ThemeResource ListThumbnailSize}"
-                                    Height="{ThemeResource ListThumbnailSize}"
-                                    Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                                    CornerRadius="{StaticResource ControlCornerRadius}">
-                                    <FontIcon
-                                        FontSize="16"
-                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                        Glyph="&#xE93C;" />
-                                    <Image
-                                        controls:Artwork.Request="{x:Bind Cover}"
-                                        AutomationProperties.AccessibilityView="Raw"
-                                        Stretch="UniformToFill" />
-                                </Grid>
+                                <controls:RowCover Request="{x:Bind Cover}" />
                                 <controls:TrackText
                                     Grid.Column="1"
                                     VerticalAlignment="Center"
