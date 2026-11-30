@@ -79,8 +79,6 @@ internal sealed partial class LibraryService
         return [.. (result.Items ?? []).Select(ItemMapper.ToArtist)];
     }
 
-    }
-
     public async Task<Artist> GetArtistAsync(string artistId, CancellationToken cancellationToken = default)
     {
         var id = ParseId(artistId);

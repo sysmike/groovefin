@@ -250,4 +250,5 @@ internal sealed partial class LibraryService(JellyfinClient client) : ILibrarySe
                     cancellationToken),
             "Loading artists");
 #pragma warning restore CS0618
+    }
 }
