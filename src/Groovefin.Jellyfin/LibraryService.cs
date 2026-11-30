@@ -188,4 +188,66 @@ internal sealed partial class LibraryService(JellyfinClient client) : ILibrarySe
 
     /// <summary>Albums or artists in the order of their songs' plays, for the query <c>Key</c> names.</summary>
     private sealed record PlayOrder(string Key, List<string> Ids, bool Complete);
+
+    /// <summary>
+    /// Asks the server for artists or album artists. <paramref name="idsOnly"/> asks for every matching one at
+    /// once, without images or user data: only their IDs are read.
+    /// </summary>
+    private Task<BaseItemDtoQueryResult> QueryArtistsAsync(ArtistQuery query, bool idsOnly, CancellationToken cancellationToken)
+    {
+        var (api, connection) = _client.Active;
+        var userId = Guid.Parse(connection.UserId);
+        var order = query.Descending ? SortOrder.Descending : SortOrder.Ascending;
+
+        var sortBy = ArtistSortFields(query.SortBy);
+        bool? favourites = query.FavouritesOnly ? true : null;
+        int? startIndex = idsOnly ? null : query.StartIndex;
+        int? limit = idsOnly ? null : query.Limit;
+
+        // /Artists/AlbumArtists and /Artists take the same parameters, in two generated types.
+        // TODO(#95): the server marks both obsolete ("Use GetPersons"), but /Persons cannot sort or
+        // tell album artists apart yet, and the official web client still uses these endpoints.
+#pragma warning disable CS0618
+        return JellyfinCall.RunAsync(
+            () => query.AlbumArtistsOnly
+                ? api.Artists.AlbumArtists.GetAsync(
+                    request =>
+                    {
+                        var p = request.QueryParameters;
+                        p.UserId = userId;
+                        p.ParentId = LibraryFolder(connection);
+                        p.StartIndex = startIndex;
+                        p.Limit = limit;
+                        p.SortBy = sortBy;
+                        p.SortOrder = [order];
+                        p.IsFavorite = favourites;
+                        p.NameLessThan = query.NameLessThan;
+                        p.EnableUserData = !idsOnly;
+                        p.EnableTotalRecordCount = !idsOnly;
+                        p.EnableImages = !idsOnly;
+                        p.ImageTypeLimit = 1;
+                        p.EnableImageTypes = [ImageType.Primary];
+                    },
+                    cancellationToken)
+                : api.Artists.GetAsync(
+                    request =>
+                    {
+                        var p = request.QueryParameters;
+                        p.UserId = userId;
+                        p.ParentId = LibraryFolder(connection);
+                        p.StartIndex = startIndex;
+                        p.Limit = limit;
+                        p.SortBy = sortBy;
+                        p.SortOrder = [order];
+                        p.IsFavorite = favourites;
+                        p.NameLessThan = query.NameLessThan;
+                        p.EnableUserData = !idsOnly;
+                        p.EnableTotalRecordCount = !idsOnly;
+                        p.EnableImages = !idsOnly;
+                        p.ImageTypeLimit = 1;
+                        p.EnableImageTypes = [ImageType.Primary];
+                    },
+                    cancellationToken),
+            "Loading artists");
+#pragma warning restore CS0618
 }

@@ -270,6 +270,25 @@ internal sealed partial class MainWindow : Window
     private void OnSettingsChanged(object? sender, SettingsChangedEventArgs e) =>
         DispatcherQueue.TryEnqueue(() => _tray.SetVisible(_settings.Current.Appearance.ShowTrayIcon));
 
+    private int WindowDpi() => (int)GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+
+    /// <summary>The screens' work areas and DPIs. By index: enumerating the list fails in some Windows App SDK versions.</summary>
+    private static List<ScreenArea> Screens()
+    {
+        var areas = DisplayArea.FindAll();
+        var screens = new List<ScreenArea>(areas.Count);
+        for (var i = 0; i < areas.Count; i++)
+        {
+            var area = areas[i];
+            var work = area.WorkArea;
+            var monitor = Microsoft.UI.Win32Interop.GetMonitorFromDisplayId(area.DisplayId);
+            var dpi = GetDpiForMonitor(monitor, 0, out var dpiX, out _) == 0 ? (int)dpiX : 96;
+            screens.Add(new ScreenArea(new PixelRect(work.X, work.Y, work.Width, work.Height), dpi, area.IsPrimary));
+        }
+
+        return screens;
+    }
+
     [DllImport("user32.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern uint GetDpiForWindow(IntPtr window);

@@ -318,25 +318,6 @@ internal sealed partial class MainWindow
         _placement.Observe(CurrentMode == WindowMode.Normal, state, bounds, WindowDpi());
     }
 
-    private int WindowDpi() => (int)GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
-
-    /// <summary>The screens' work areas and DPIs. By index: enumerating the list fails in some Windows App SDK versions.</summary>
-    private static List<ScreenArea> Screens()
-    {
-        var areas = DisplayArea.FindAll();
-        var screens = new List<ScreenArea>(areas.Count);
-        for (var i = 0; i < areas.Count; i++)
-        {
-            var area = areas[i];
-            var work = area.WorkArea;
-            var monitor = Microsoft.UI.Win32Interop.GetMonitorFromDisplayId(area.DisplayId);
-            var dpi = GetDpiForMonitor(monitor, 0, out var dpiX, out _) == 0 ? (int)dpiX : 96;
-            screens.Add(new ScreenArea(new PixelRect(work.X, work.Y, work.Width, work.Height), dpi, area.IsPrimary));
-        }
-
-        return screens;
-    }
-
     /// <summary>Effective pixels in the physical pixels the window APIs take.</summary>
     private SizeInt32 Scaled(int width, int height)
     {
