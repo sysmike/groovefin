@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Groovefin.Core.Settings;
+using Groovefin.App.Controls;
 using Groovefin.Core.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -49,25 +49,8 @@ internal sealed partial class GenresPage : Page
         }
     }
 
-    private void ApplyViewMode()
-    {
-        var grid = ViewModel.ViewMode == CollectionViewMode.Grid;
-        GenresView.ItemTemplate = (DataTemplate)Resources[grid ? "GenreTileTemplate" : "GenreListTemplate"];
-        GenresView.Layout = grid
-            ? new UniformGridLayout { MinItemWidth = CardWidth, MinColumnSpacing = 12, MinRowSpacing = 12 }
-            : new StackLayout { Spacing = 2 };
-        GridViewToggle.IsChecked = grid;
-        ListViewToggle.IsChecked = !grid;
-    }
-
-    private void OnViewModeClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.ViewMode = ReferenceEquals(sender, ListViewToggle) ? CollectionViewMode.List : CollectionViewMode.Grid;
-
-        // A click on the toggle that is already on turns it off, but the view stays: keep it on.
-        GridViewToggle.IsChecked = ViewModel.ViewMode == CollectionViewMode.Grid;
-        ListViewToggle.IsChecked = ViewModel.ViewMode == CollectionViewMode.List;
-    }
+    private void ApplyViewMode() =>
+        ViewModeSwitch.Apply(GenresView, ViewModel.ViewMode, (DataTemplate)Resources["GenreTileTemplate"], (DataTemplate)Resources["GenreListTemplate"], CardWidth, columnSpacing: 12, rowSpacing: 12);
 
     private void OnGenreInvoked(ItemsView sender, ItemsViewItemInvokedEventArgs args)
     {
