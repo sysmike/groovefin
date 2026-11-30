@@ -32,8 +32,8 @@ public sealed partial class DownloadItemRow : ObservableObject
             DownloadItemKind.Album => "",
             _ => "",
         };
-        RetryName = strings.GetString("Downloads_RetryName").Replace("{0}", Name, StringComparison.Ordinal);
-        RemoveName = strings.GetString("Downloads_RemoveName").Replace("{0}", Name, StringComparison.Ordinal);
+        RetryName = strings.Format("Downloads_RetryName", Name);
+        RemoveName = strings.Format("Downloads_RemoveName", Name);
         Item = item;
         Update(item);
     }
@@ -78,7 +78,7 @@ public sealed partial class DownloadItemRow : ObservableObject
         {
             DownloadItemKind.FavouriteSongs => _strings.GetString("Downloads_KindFavouriteSongs"),
             DownloadItemKind.Playlist => _strings.GetString("Downloads_KindPlaylist"),
-            DownloadItemKind.Album when !string.IsNullOrEmpty(item.Artist) => _strings.GetString("Downloads_KindAlbumBy").Replace("{0}", item.Artist, StringComparison.Ordinal),
+            DownloadItemKind.Album when !string.IsNullOrEmpty(item.Artist) => _strings.Format("Downloads_KindAlbumBy", item.Artist),
             DownloadItemKind.Album => _strings.GetString("Downloads_KindAlbum"),
             _ => _strings.GetString("Downloads_KindArtist"),
         };
@@ -87,17 +87,17 @@ public sealed partial class DownloadItemRow : ObservableObject
         var size = ByteSizes.Format(item.Bytes, _strings);
         StatusText = item.State switch
         {
-            DownloadItemState.Downloaded => _strings.GetString("Downloads_ItemDownloaded")
-                .Replace("{0}", songs, StringComparison.Ordinal)
-                .Replace("{1}", size, StringComparison.Ordinal),
-            DownloadItemState.Failed => _strings.GetString("Downloads_ItemFailed")
-                .Replace("{0}", item.Failures.Count.ToString("N0", CultureInfo.CurrentCulture), StringComparison.Ordinal)
-                .Replace("{1}", item.Failures[0].TrackName, StringComparison.Ordinal)
-                .Replace("{2}", item.Failures[0].Reason, StringComparison.Ordinal),
-            _ => _strings.GetString(item.State == DownloadItemState.Downloading ? "Downloads_ItemDownloading" : "Downloads_ItemWaiting")
-                .Replace("{0}", downloaded, StringComparison.Ordinal)
-                .Replace("{1}", songs, StringComparison.Ordinal)
-                .Replace("{2}", size, StringComparison.Ordinal),
+            DownloadItemState.Downloaded => _strings.Format("Downloads_ItemDownloaded", songs, size),
+            DownloadItemState.Failed => _strings.Format(
+                "Downloads_ItemFailed",
+                item.Failures.Count.ToString("N0", CultureInfo.CurrentCulture),
+                item.Failures[0].TrackName,
+                item.Failures[0].Reason),
+            _ => _strings.Format(
+                item.State == DownloadItemState.Downloading ? "Downloads_ItemDownloading" : "Downloads_ItemWaiting",
+                downloaded,
+                songs,
+                size),
         };
         CanRetry = item.State == DownloadItemState.Failed;
     }
@@ -124,7 +124,7 @@ public sealed partial class RemovedDownloadRow : ObservableObject
             DownloadItemKind.Album => "Downloads_KindAlbum",
             _ => "Downloads_KindArtist",
         });
-        RestoreName = strings.GetString("Downloads_RestoreName").Replace("{0}", removed.Name, StringComparison.Ordinal);
+        RestoreName = strings.Format("Downloads_RestoreName", removed.Name);
     }
 
     public DownloadExclusion Removed { get; }
@@ -237,7 +237,7 @@ public sealed partial class DownloadListViewModel : ObservableObject, IDisposabl
     {
         var message = row.Kind == DownloadItemKind.FavouriteSongs ? "Downloads_RemoveFavouritesMessage" : "Downloads_RemoveItemMessage";
         if (!await _dialogs.ConfirmAsync(
-                _strings.GetString("Downloads_RemoveItemTitle").Replace("{0}", row.Name, StringComparison.Ordinal),
+                _strings.Format("Downloads_RemoveItemTitle", row.Name),
                 _strings.GetString(message),
                 _strings.GetString("Downloads_RemoveItemConfirm"),
                 _strings.GetString("Dialog_Cancel")))
@@ -274,8 +274,8 @@ public sealed partial class DownloadListViewModel : ObservableObject, IDisposabl
         ActivityText = DownloadsViewModel.Activity(status, _settings.Current.Downloads, _strings);
         var used = ByteSizes.Format(status.Bytes, _strings);
         SpaceText = _downloads.FreeBytes() is { } free
-            ? _strings.GetString("Downloads_Space").Replace("{0}", used, StringComparison.Ordinal).Replace("{1}", ByteSizes.Format(free, _strings), StringComparison.Ordinal)
-            : _strings.GetString("Downloads_SpaceUsed").Replace("{0}", used, StringComparison.Ordinal);
+            ? _strings.Format("Downloads_Space", used, ByteSizes.Format(free, _strings))
+            : _strings.Format("Downloads_SpaceUsed", used);
 
         var items = _downloads.GetItems();
         for (var i = Items.Count - 1; i >= 0; i--)

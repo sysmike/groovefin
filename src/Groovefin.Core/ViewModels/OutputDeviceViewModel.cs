@@ -40,7 +40,7 @@ public sealed partial class OutputDeviceViewModel(IAudioOutput output, ISettings
         if (playback.OutputDeviceId is { } id && devices.All(d => d.Id != id))
         {
             var name = playback.OutputDeviceName ?? strings.GetString("Settings_OutputUnknown");
-            list.Add(new AudioOutputDevice(id, strings.GetString("Settings_OutputMissing").Replace("{0}", name, StringComparison.Ordinal)));
+            list.Add(new AudioOutputDevice(id, strings.Format("Settings_OutputMissing", name)));
         }
 
         _loading = true;

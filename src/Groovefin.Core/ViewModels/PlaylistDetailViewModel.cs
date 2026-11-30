@@ -274,7 +274,7 @@ public sealed partial class PlaylistDetailViewModel(
         var playlist = Playlist!;
         var confirmed = await dialogs.ConfirmAsync(
             strings.GetString("Playlist_DeleteTitle"),
-            strings.GetString("Playlist_DeleteMessage").Replace("{0}", playlist.Name, StringComparison.Ordinal),
+            strings.Format("Playlist_DeleteMessage", playlist.Name),
             strings.GetString("Playlist_DeleteConfirm"),
             strings.GetString("Dialog_Cancel"));
         if (!confirmed)
@@ -331,13 +331,12 @@ public sealed partial class PlaylistDetailViewModel(
 
     private Task<bool> ConfirmRemoveAsync(IReadOnlyList<PlaylistEntryItem> items)
     {
-        // The playlist goes in first: a song's name may hold "{1}" itself.
         var (key, what) = items.Count == 1
             ? ("Playlist_RemoveOne", items[0].Name)
             : ("Playlist_RemoveSome", items.Count.ToString(CultureInfo.CurrentCulture));
         return dialogs.ConfirmAsync(
             strings.GetString("Playlist_RemoveTitle"),
-            strings.GetString(key).Replace("{1}", Name, StringComparison.Ordinal).Replace("{0}", what, StringComparison.Ordinal),
+            strings.Format(key, what, Name),
             strings.GetString("Playlist_RemoveConfirm"),
             strings.GetString("Dialog_Cancel"));
     }

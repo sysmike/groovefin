@@ -295,8 +295,9 @@ public sealed partial class AlbumDetailViewModel(
             parts.Add(year.ToString(CultureInfo.CurrentCulture));
         }
 
-        parts.Add(strings.GetString(tracks.Count == 1 ? "Album_TrackCountOne" : "Album_TrackCount")
-            .Replace("{0}", tracks.Count.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal));
+        parts.Add(strings.Format(
+            tracks.Count == 1 ? "Album_TrackCountOne" : "Album_TrackCount",
+            tracks.Count.ToString(CultureInfo.CurrentCulture)));
 
         var total = album.Duration ?? TimeSpan.FromTicks(tracks.Sum(t => t.Duration?.Ticks ?? 0));
         if (total > TimeSpan.Zero)
@@ -338,10 +339,10 @@ public sealed partial class AlbumDetailViewModel(
         var name = strings.GetString(columnKey);
         if (column != SortBy)
         {
-            return strings.GetString("AlbumSort_SortBy").Replace("{0}", name, StringComparison.Ordinal);
+            return strings.Format("AlbumSort_SortBy", name);
         }
 
-        return strings.GetString(SortDescending ? "AlbumSort_Descending" : "AlbumSort_Ascending").Replace("{0}", name, StringComparison.Ordinal);
+        return strings.Format(SortDescending ? "AlbumSort_Descending" : "AlbumSort_Ascending", name);
     }
 
     /// <summary>
@@ -365,7 +366,7 @@ public sealed partial class AlbumDetailViewModel(
             foreach (var group in groups)
             {
                 var header = multiDisc
-                    ? strings.GetString("Album_Disc").Replace("{0}", group.Key.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)
+                    ? strings.Format("Album_Disc", group.Key.ToString(CultureInfo.CurrentCulture))
                     : string.Empty;
                 var discItems = group.ToList();
                 if (SortDescending)

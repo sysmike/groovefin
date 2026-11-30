@@ -21,6 +21,6 @@ public static class ByteSizes
             ? ((double)bytes / Gigabyte, "Size_Gigabytes")
             : ((double)bytes / Megabyte, "Size_Megabytes");
         var number = value.ToString(value < 10 ? "0.#" : "N0", CultureInfo.CurrentCulture);
-        return strings.GetString(key).Replace("{0}", number, StringComparison.Ordinal);
+        return strings.Format(key, number);
     }
 }

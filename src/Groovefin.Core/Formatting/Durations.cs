@@ -25,9 +25,9 @@ public static class Durations
         var minutes = (int)Math.Round(duration.TotalMinutes, MidpointRounding.AwayFromZero);
         var hours = minutes / 60;
         var rest = minutes % 60;
-        var template = strings.GetString(hours > 0 ? "Duration_HoursMinutes" : "Duration_Minutes");
-        return template
-            .Replace("{0}", (hours > 0 ? hours : rest).ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)
-            .Replace("{1}", rest.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal);
+        return strings.Format(
+            hours > 0 ? "Duration_HoursMinutes" : "Duration_Minutes",
+            (hours > 0 ? hours : rest).ToString(CultureInfo.CurrentCulture),
+            rest.ToString(CultureInfo.CurrentCulture));
     }
 }

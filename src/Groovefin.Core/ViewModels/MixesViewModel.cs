@@ -128,7 +128,7 @@ public sealed partial class MixesViewModel : ObservableObject, IDisposable
         Mixes.Clear();
         foreach (var mix in _store.Mixes)
         {
-            var play = _strings.GetString("Mixes_PlayName").Replace("{0}", mix.Rules.Name, StringComparison.Ordinal);
+            var play = _strings.Format("Mixes_PlayName", mix.Rules.Name);
             Mixes.Add(new MixItem(mix, MixSummary.Describe(mix.Rules, _strings), play));
         }
 
@@ -142,7 +142,7 @@ internal static class MixDeletion
     public static Task<bool> ConfirmAsync(IDialogService dialogs, IStringResources strings, string name) =>
         dialogs.ConfirmAsync(
             strings.GetString("Mix_DeleteTitle"),
-            strings.GetString("Mix_DeleteMessage").Replace("{0}", name, StringComparison.Ordinal),
+            strings.Format("Mix_DeleteMessage", name),
             strings.GetString("Mix_DeleteConfirm"),
             strings.GetString("Dialog_Cancel"));
 }

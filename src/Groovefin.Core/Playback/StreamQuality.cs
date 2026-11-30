@@ -65,7 +65,7 @@ public static class StreamQuality
             return new(
                 StreamKind.Converted,
                 Join(target, strings.GetString("StreamQuality_ConvertedShort")),
-                strings.GetString("StreamQuality_FormatWhy").Replace("{0}", Name(file), StringComparison.Ordinal));
+                strings.Format("StreamQuality_FormatWhy", Name(file)));
         }
 
         if (options.MaxBitrateKbps is { } limit && file.Bitrate is { } bitrate && bitrate > limit * 1000L)
@@ -73,7 +73,7 @@ public static class StreamQuality
             return new(
                 StreamKind.Converted,
                 Join($"{codec} {Kbps(limit)}", strings.GetString("StreamQuality_ConvertedShort")),
-                strings.GetString(atHome ? "StreamQuality_BitrateWhyHome" : "StreamQuality_BitrateWhyAway").Replace("{0}", Kbps(limit), StringComparison.Ordinal));
+                strings.Format(atHome ? "StreamQuality_BitrateWhyHome" : "StreamQuality_BitrateWhyAway", Kbps(limit)));
         }
 
         return new(StreamKind.Original, Format(file), strings.GetString("StreamQuality_OriginalWhy"));

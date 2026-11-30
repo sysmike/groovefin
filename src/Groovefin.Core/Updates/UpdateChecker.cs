@@ -146,7 +146,7 @@ public sealed partial class UpdateChecker : IDisposable
 
         _notifications.Show(new AppNotification(
             NotificationSeverity.Informational,
-            _strings.GetString("Updates_NotificationTitle").Replace("{0}", release.Version, StringComparison.Ordinal),
+            _strings.Format("Updates_NotificationTitle", release.Version),
             _strings.GetString("Updates_NotificationMessage")));
         _settings.Update(s => s with { Updates = s.Updates with { NotifiedVersion = release.Version } });
     }
