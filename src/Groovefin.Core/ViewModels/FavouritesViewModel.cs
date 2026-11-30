@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using Groovefin.Core.Api;
 using Groovefin.Core.Downloads;
 using Groovefin.Core.Favourites;
-using Groovefin.Core.Formatting;
 using Groovefin.Core.Images;
 using Groovefin.Core.Models;
 using Groovefin.Core.Navigation;
@@ -16,29 +15,11 @@ using Groovefin.Core.Services;
 namespace Groovefin.Core.ViewModels;
 
 /// <summary>A favourite song: cover, title, artists · album, length.</summary>
-public sealed partial class FavouriteTrackItem(Track track, ImageRequest? cover) : ObservableObject, ICurrentTrackRow
+public sealed partial class FavouriteTrackItem(Track track, ImageRequest? cover) : SongRowItem(track, cover, isFavourite: true)
 {
-    public Track Track { get; } = track;
+    public string Artist => ArtistNames;
 
-    public ImageRequest? Cover { get; } = cover;
-
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
-
-    public string Name => Track.Name;
-
-    public string Artist => string.Join(", ", Track.Artists.Select(a => a.Name));
-
-    public string Album => Track.AlbumName ?? string.Empty;
-
-    public string Duration => Durations.Track(Track.Duration);
-
-    public string AccessibleName => string.Join(", ", new[] { Name, Artist, Album, Duration }.Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Name, Artist, Album, Duration);
 }
 
 /// <summary>

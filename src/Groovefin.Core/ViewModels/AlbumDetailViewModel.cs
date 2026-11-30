@@ -19,30 +19,12 @@ using Groovefin.Core.Settings;
 namespace Groovefin.Core.ViewModels;
 
 /// <summary>One track row.</summary>
-public sealed partial class TrackItem(Track track, string? artist, bool isFavourite = false) : ObservableObject, ICurrentTrackRow
+public sealed partial class TrackItem(Track track, string? artist, bool isFavourite = false) : SongRowItem(track, isFavourite: isFavourite)
 {
-    public Track Track { get; } = track;
-
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
-
     /// <summary>Gets the artists shown in the row, or <see langword="null"/> when they are the album's.</summary>
     public string? Artist { get; } = artist;
 
-    /// <summary>Gets or sets the row's heart; kept in line with the server by the page.</summary>
-    [ObservableProperty]
-    public partial bool IsFavourite { get; set; } = isFavourite;
-
     public string Number => Track.TrackNumber?.ToString(CultureInfo.CurrentCulture) ?? string.Empty;
-
-    public string Name => Track.Name;
-
-    public string Duration => Durations.Track(Track.Duration);
 
     public bool HasArtist => !string.IsNullOrEmpty(Artist);
 
@@ -50,8 +32,7 @@ public sealed partial class TrackItem(Track track, string? artist, bool isFavour
     public IReadOnlyList<ArtistRef> ArtistLinks => HasArtist ? Track.Artists : [];
 
     /// <summary>Gets the text Narrator reads, e.g. "3, Digital Love, 4:58".</summary>
-    public string AccessibleName =>
-        string.Join(", ", new[] { Number, Name, Artist ?? string.Empty, Duration }.Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Number, Name, Artist ?? string.Empty, Duration);
 }
 
 /// <summary>The tracks of one disc. <see cref="Header"/> is empty for single-disc albums.</summary>
@@ -302,10 +283,7 @@ public sealed partial class AlbumDetailViewModel(
             IsFavourite = message.IsFavourite;
         }
 
-        foreach (var item in Discs.SelectMany(d => d.Tracks).Where(t => t.Track.Id == message.ItemId))
-        {
-            item.IsFavourite = message.IsFavourite;
-        }
+        Discs.SelectMany(d => d.Tracks).Follow(message);
     }
 
     /// <summary>Year, track count and length, e.g. "2001 · 14 tracks · 61 min"; also the album popup's (#185).</summary>

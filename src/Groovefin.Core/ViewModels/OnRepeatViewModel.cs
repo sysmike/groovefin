@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Groovefin.Core.Api;
 using Groovefin.Core.Favourites;
-using Groovefin.Core.Formatting;
 using Groovefin.Core.History;
 using Groovefin.Core.Images;
 using Groovefin.Core.Models;
@@ -20,25 +19,8 @@ namespace Groovefin.Core.ViewModels;
 /// A row of "On repeat" (#251), a mix (#401) and the statistics' top songs: rank, album cover (#451), title,
 /// artists, album, plays, heart, length.
 /// </summary>
-public sealed partial class OnRepeatItem(Track track, int rank, int plays, string playsText, bool isFavourite = false, ImageRequest? cover = null) : ObservableObject, ICurrentTrackRow
+public sealed partial class OnRepeatItem(Track track, int rank, int plays, string playsText, bool isFavourite = false, ImageRequest? cover = null) : SongRowItem(track, cover, isFavourite)
 {
-    public Track Track { get; } = track;
-
-    /// <summary>Gets the album's cover, or <see langword="null"/> without one.</summary>
-    public ImageRequest? Cover { get; } = cover;
-
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
-
-    /// <summary>Gets or sets the row's heart; kept in line with the server by the view model.</summary>
-    [ObservableProperty]
-    public partial bool IsFavourite { get; set; } = isFavourite;
-
     public int Rank { get; } = rank;
 
     /// <summary>Gets how often the track was played in the last 30 days.</summary>
@@ -46,19 +28,13 @@ public sealed partial class OnRepeatItem(Track track, int rank, int plays, strin
 
     public string Number => Rank.ToString(CultureInfo.CurrentCulture);
 
-    public string Name => Track.Name;
-
-    public string Artist => string.Join(", ", Track.Artists.Select(a => a.Name));
-
-    public string Album => Track.AlbumName ?? string.Empty;
+    public string Artist => ArtistNames;
 
     /// <summary>Gets the plays for the Plays column, e.g. "12".</summary>
     public string PlaysCount => Plays.ToString(CultureInfo.CurrentCulture);
 
-    public string Duration => Durations.Track(Track.Duration);
-
     /// <summary>Gets the text Narrator reads, e.g. "1, One More Time, Daft Punk, Discovery, 12 plays, 5:20".</summary>
-    public string AccessibleName => string.Join(", ", new[] { Number, Name, Artist, Album, playsText, Duration }.Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Number, Name, Artist, Album, playsText, Duration);
 }
 
 /// <summary>
@@ -190,11 +166,5 @@ public sealed partial class OnRepeatViewModel(
     }
 
     /// <summary>A heart was toggled elsewhere (now playing bar, favourites page, a context menu).</summary>
-    private void OnFavouriteChanged(FavouriteChangedMessage message)
-    {
-        foreach (var item in Entries.Where(e => e.Track.Id == message.ItemId))
-        {
-            item.IsFavourite = message.IsFavourite;
-        }
-    }
+    private void OnFavouriteChanged(FavouriteChangedMessage message) => Entries.Follow(message);
 }

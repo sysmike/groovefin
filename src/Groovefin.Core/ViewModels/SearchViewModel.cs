@@ -3,7 +3,6 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Groovefin.Core.Api;
-using Groovefin.Core.Formatting;
 using Groovefin.Core.Images;
 using Groovefin.Core.Models;
 using Groovefin.Core.Navigation;
@@ -14,31 +13,14 @@ using Groovefin.Core.Services;
 namespace Groovefin.Core.ViewModels;
 
 /// <summary>A track in the search results.</summary>
-public sealed partial class SearchTrackItem(Track track, int index, ImageRequest? cover = null) : ObservableObject, ICurrentTrackRow
+public sealed partial class SearchTrackItem(Track track, int index, ImageRequest? cover = null) : SongRowItem(track, cover)
 {
-    public Track Track { get; } = track;
-
-    /// <summary>Gets the album's cover (#452), or <see langword="null"/> without one.</summary>
-    public ImageRequest? Cover { get; } = cover;
-
     public int Index { get; } = index;
-
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
-
-    public string Name => Track.Name;
 
     /// <summary>Gets the artists, album and year, so the same song on several albums can be told apart (#391).</summary>
     public string Details => SearchTexts.TrackDetails(Track);
 
-    public string Duration => Durations.Track(Track.Duration);
-
-    public string AccessibleName => string.Join(", ", new[] { Name, Details, Duration }.Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Name, Details, Duration);
 }
 
 /// <summary>

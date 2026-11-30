@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Messaging;
 using Groovefin.Core.Api;
 using Groovefin.Core.Downloads;
 using Groovefin.Core.Favourites;
-using Groovefin.Core.Formatting;
 using Groovefin.Core.Images;
 using Groovefin.Core.Links;
 using Groovefin.Core.Models;
@@ -19,38 +18,14 @@ using Groovefin.Core.Settings;
 namespace Groovefin.Core.ViewModels;
 
 /// <summary>One row in an artist's top tracks.</summary>
-public sealed partial class ArtistTrackItem(Track track, int rank, bool isFavourite = false, ImageRequest? cover = null) : ObservableObject, ICurrentTrackRow
+public sealed partial class ArtistTrackItem(Track track, int rank, bool isFavourite = false, ImageRequest? cover = null) : SongRowItem(track, cover, isFavourite)
 {
-    public Track Track { get; } = track;
-
-    /// <summary>Gets the album's cover (#452), or <see langword="null"/> without one.</summary>
-    public ImageRequest? Cover { get; } = cover;
-
     public int Rank { get; } = rank;
-
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
-
-    /// <summary>Gets or sets whether the track is a favourite; the row's heart shows it (#266).</summary>
-    [ObservableProperty]
-    public partial bool IsFavourite { get; set; } = isFavourite;
 
     public string Number => Rank.ToString(CultureInfo.CurrentCulture);
 
-    public string Name => Track.Name;
-
-    public string Album => Track.AlbumName ?? string.Empty;
-
-    public string Duration => Durations.Track(Track.Duration);
-
     /// <summary>Gets the text Narrator reads, e.g. "1, One More Time, Discovery, 5:20".</summary>
-    public string AccessibleName =>
-        string.Join(", ", new[] { Number, Name, Album, Duration }.Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Number, Name, Album, Duration);
 }
 
 /// <summary>
@@ -264,10 +239,7 @@ public sealed partial class ArtistDetailViewModel(
             IsFavourite = message.IsFavourite;
         }
 
-        foreach (var item in TopTracks.Where(t => t.Track.Id == message.ItemId))
-        {
-            item.IsFavourite = message.IsFavourite;
-        }
+        TopTracks.Follow(message);
     }
 
     /// <summary>Plays all of the artist's tracks, album by album.</summary>

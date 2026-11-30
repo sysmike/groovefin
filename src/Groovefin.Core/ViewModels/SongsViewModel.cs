@@ -3,7 +3,6 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Groovefin.Core.Api;
-using Groovefin.Core.Formatting;
 using Groovefin.Core.Images;
 using Groovefin.Core.Models;
 using Groovefin.Core.Notifications;
@@ -14,39 +13,25 @@ using Groovefin.Core.Settings;
 namespace Groovefin.Core.ViewModels;
 
 /// <summary>One row of the songs table: the album's cover before the title (#452), then the columns.</summary>
-public sealed partial class SongRow(Track track, ImageRequest? cover = null) : ObservableObject, ICurrentTrackRow
+public sealed partial class SongRow(Track track, ImageRequest? cover = null) : SongRowItem(track, cover)
 {
-    public Track Track { get; } = track;
-
-    /// <summary>Gets the album's cover, or <see langword="null"/> without one.</summary>
-    public ImageRequest? Cover { get; } = cover;
-
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
-
     /// <summary>Gets the cell text of <paramref name="column"/>.</summary>
     public string Text(SongColumn column) => column switch
     {
         SongColumn.TrackNumber => Track.TrackNumber?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
-        SongColumn.Title => Track.Name,
-        SongColumn.Artist => string.Join(", ", Track.Artists.Select(a => a.Name)),
-        SongColumn.Album => Track.AlbumName ?? string.Empty,
+        SongColumn.Title => Name,
+        SongColumn.Artist => ArtistNames,
+        SongColumn.Album => Album,
         SongColumn.AlbumArtist => Track.AlbumArtist ?? string.Empty,
         SongColumn.Year => Track.Year?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
-        SongColumn.Duration => Durations.Track(Track.Duration),
+        SongColumn.Duration => Duration,
         SongColumn.PlayCount => Track.PlayCount.ToString(CultureInfo.CurrentCulture),
         SongColumn.DateAdded => Track.DateAdded?.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) ?? string.Empty,
         _ => string.Empty,
     };
 
     /// <summary>Gets the text Narrator reads for the row: title, artists, album and length.</summary>
-    public string AccessibleName =>
-        string.Join(", ", new[] { SongColumn.Title, SongColumn.Artist, SongColumn.Album, SongColumn.Duration }.Select(Text).Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Name, ArtistNames, Album, Duration);
 }
 
 /// <summary>One column of the songs table: header, width, visibility and sort state.</summary>

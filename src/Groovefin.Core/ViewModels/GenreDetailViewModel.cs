@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using Groovefin.Core.Api;
 using Groovefin.Core.Favourites;
-using Groovefin.Core.Formatting;
 using Groovefin.Core.Images;
 using Groovefin.Core.Models;
 using Groovefin.Core.Navigation;
@@ -18,35 +17,13 @@ namespace Groovefin.Core.ViewModels;
 /// A track row: cover, title, artists · album, length. The genre page shows artists and album in columns of
 /// their own, with the heart (#351).
 /// </summary>
-public sealed partial class TrackRow(Track track, ImageRequest? cover, bool isFavourite = false) : ObservableObject, ICurrentTrackRow
+public sealed partial class TrackRow(Track track, ImageRequest? cover, bool isFavourite = false) : SongRowItem(track, cover, isFavourite)
 {
-    public Track Track { get; } = track;
+    public string Artists => ArtistNames;
 
-    public ImageRequest? Cover { get; } = cover;
+    public string Details => string.Join(" · ", new[] { ArtistNames, Album }.Where(s => s.Length > 0));
 
-    /// <summary>Gets or sets whether the row's track is playing (#247).</summary>
-    [ObservableProperty]
-    public partial bool IsCurrent { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is downloaded (#337).</summary>
-    [ObservableProperty]
-    public partial bool IsDownloaded { get; set; }
-
-    /// <summary>Gets or sets a value indicating whether the track is a favourite.</summary>
-    [ObservableProperty]
-    public partial bool IsFavourite { get; set; } = isFavourite;
-
-    public string Name => Track.Name;
-
-    public string Artists => string.Join(", ", Track.Artists.Select(a => a.Name));
-
-    public string Album => Track.AlbumName ?? string.Empty;
-
-    public string Details => string.Join(" · ", new[] { string.Join(", ", Track.Artists.Select(a => a.Name)), Track.AlbumName ?? string.Empty }.Where(s => s.Length > 0));
-
-    public string Duration => Durations.Track(Track.Duration);
-
-    public string AccessibleName => string.Join(", ", new[] { Name, Details, Duration }.Where(s => s.Length > 0));
+    public override string AccessibleName => Spoken(Name, Details, Duration);
 }
 
 /// <summary>
@@ -184,13 +161,7 @@ public sealed partial class GenreDetailViewModel(
     }
 
     /// <summary>A heart was toggled elsewhere (now playing bar, favourites page, a context menu).</summary>
-    private void OnFavouriteChanged(FavouriteChangedMessage message)
-    {
-        foreach (var row in Tracks.Where(t => t.Track.Id == message.ItemId))
-        {
-            row.IsFavourite = message.IsFavourite;
-        }
-    }
+    private void OnFavouriteChanged(FavouriteChangedMessage message) => Tracks.Follow(message);
 
     [RelayCommand(CanExecute = nameof(HasGenre))]
     private Task InstantMixAsync() => instantMix.StartAsync(Genre!.Id);
