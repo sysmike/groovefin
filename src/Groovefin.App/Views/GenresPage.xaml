@@ -103,20 +103,7 @@
                     IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                <ToggleButton
-                    x:Name="GridViewToggle"
-                    x:Uid="GenresGridViewToggle"
-                    AutomationProperties.AutomationId="GenresGridViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xF0E2;" />
-                </ToggleButton>
-                <ToggleButton
-                    x:Name="ListViewToggle"
-                    x:Uid="GenresListViewToggle"
-                    AutomationProperties.AutomationId="GenresListViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xE8FD;" />
-                </ToggleButton>
+                <controls:ViewModeSwitch Mode="{x:Bind ViewModel.ViewMode, Mode=TwoWay}" />
             </StackPanel>
         </Grid>
 

@@ -130,18 +130,7 @@
                     IsChecked="{x:Bind ViewModel.DownloadedOnly, Mode=TwoWay}">
                     <FontIcon FontSize="16" Glyph="&#xE896;" />
                 </ToggleButton>
-                <ToggleButton
-                    x:Name="GridViewToggle"
-                    x:Uid="ArtistsGridViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xF0E2;" />
-                </ToggleButton>
-                <ToggleButton
-                    x:Name="ListViewToggle"
-                    x:Uid="ArtistsListViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xE8FD;" />
-                </ToggleButton>
+                <controls:ViewModeSwitch Mode="{x:Bind ViewModel.ViewMode, Mode=TwoWay}" />
             </StackPanel>
         </Grid>
 

@@ -205,18 +205,6 @@
   <data name="AlbumsClearFiltersButton.Content" xml:space="preserve">
     <value>Filter zurücksetzen</value>
   </data>
-  <data name="AlbumsGridViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="AlbumsGridViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="AlbumsListViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Listenansicht</value>
-  </data>
-  <data name="AlbumsListViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Listenansicht</value>
-  </data>
   <data name="AlbumsView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Alben</value>
   </data>
@@ -520,18 +508,6 @@
   </data>
   <data name="ArtistsDownloadedToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Nur heruntergeladene</value>
-  </data>
-  <data name="ArtistsGridViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="ArtistsGridViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="ArtistsListViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Listenansicht</value>
-  </data>
-  <data name="ArtistsListViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Listenansicht</value>
   </data>
   <data name="ArtistsScopeBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Welche Künstler</value>
@@ -1018,18 +994,6 @@
   <data name="PlaylistsNewText.Text" xml:space="preserve">
     <value>Neue Playlist</value>
   </data>
-  <data name="PlaylistsGridViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="PlaylistsGridViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="PlaylistsListViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Listenansicht</value>
-  </data>
-  <data name="PlaylistsListViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Listenansicht</value>
-  </data>
   <data name="PlaylistsView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Playlists</value>
   </data>
@@ -1453,18 +1417,6 @@
   </data>
   <data name="GenresHeader.Text" xml:space="preserve">
     <value>Genres</value>
-  </data>
-  <data name="GenresGridViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="GenresGridViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Rasteransicht</value>
-  </data>
-  <data name="GenresListViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Listenansicht</value>
-  </data>
-  <data name="GenresListViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Listenansicht</value>
   </data>
   <data name="GenresView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Genres</value>
@@ -3183,5 +3135,17 @@
   </data>
   <data name="Settings_StartupUnavailable" xml:space="preserve">
     <value>Windows kann diese Kopie von Groovefin bei der Anmeldung nicht starten.</value>
+  </data>
+  <data name="GridViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Rasteransicht</value>
+  </data>
+  <data name="GridViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Rasteransicht</value>
+  </data>
+  <data name="ListViewToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Listenansicht</value>
+  </data>
+  <data name="ListViewToggle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Listenansicht</value>
   </data>
 </root>

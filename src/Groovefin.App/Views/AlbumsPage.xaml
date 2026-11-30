@@ -185,18 +185,7 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
-                <ToggleButton
-                    x:Name="GridViewToggle"
-                    x:Uid="AlbumsGridViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xF0E2;" />
-                </ToggleButton>
-                <ToggleButton
-                    x:Name="ListViewToggle"
-                    x:Uid="AlbumsListViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xE8FD;" />
-                </ToggleButton>
+                <controls:ViewModeSwitch Mode="{x:Bind ViewModel.ViewMode, Mode=TwoWay}" />
             </StackPanel>
         </Grid>
 
