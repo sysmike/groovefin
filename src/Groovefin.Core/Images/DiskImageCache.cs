@@ -138,6 +138,10 @@ public sealed partial class DiskImageCache(
             await _downloadGate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
+                // Dropped while it waited: SemaphoreSlim can still hand the freed place to a waiter whose cancellation
+                // it has not seen yet, so nothing is asked of the server for nobody.
+                cancellationToken.ThrowIfCancellationRequested();
+
                 // A caller that missed the file just before the download that made it ended gets here: the file
                 // is in place before that download leaves _inFlight, so nothing downloads twice.
                 if (File.Exists(path))
