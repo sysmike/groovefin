@@ -150,21 +150,6 @@
             BorderThickness="0,0,0,1"
             ColumnSpacing="16"
             Visibility="{x:Bind ViewModel.HasEntries, Mode=OneWay}">
-            <Grid.Resources>
-                <Style x:Key="ColumnDividerStyle" TargetType="Rectangle">
-                    <Setter Property="Width" Value="1" />
-                    <Setter Property="Margin" Value="0,8,-8,8" />
-                    <Setter Property="HorizontalAlignment" Value="Right" />
-                    <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                </Style>
-                <Style
-                    x:Key="ColumnLabelStyle"
-                    BasedOn="{StaticResource BodyStrongTextBlockStyle}"
-                    TargetType="TextBlock">
-                    <Setter Property="VerticalAlignment" Value="Center" />
-                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                </Style>
-            </Grid.Resources>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="32" />
                 <ColumnDefinition Width="3*" />
