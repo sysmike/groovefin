@@ -51,20 +51,10 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Grid
-                        Width="{ThemeResource ListThumbnailSize}"
-                        Height="{ThemeResource ListThumbnailSize}"
-                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                        CornerRadius="20">
-                        <FontIcon
-                            FontSize="16"
-                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                            Glyph="&#xE77B;" />
-                        <Image
-                            controls:Artwork.Request="{x:Bind Image}"
-                            AutomationProperties.AccessibilityView="Raw"
-                            Stretch="UniformToFill" />
-                    </Grid>
+                    <controls:RowCover
+                        Glyph="&#xE77B;"
+                        IsRound="True"
+                        Request="{x:Bind Image}" />
                     <TextBlock
                         Grid.Column="1"
                         VerticalAlignment="Center"
@@ -130,18 +120,7 @@
                     IsChecked="{x:Bind ViewModel.DownloadedOnly, Mode=TwoWay}">
                     <FontIcon FontSize="16" Glyph="&#xE896;" />
                 </ToggleButton>
-                <ToggleButton
-                    x:Name="GridViewToggle"
-                    x:Uid="ArtistsGridViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xF0E2;" />
-                </ToggleButton>
-                <ToggleButton
-                    x:Name="ListViewToggle"
-                    x:Uid="ArtistsListViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xE8FD;" />
-                </ToggleButton>
+                <controls:ViewModeSwitch Mode="{x:Bind ViewModel.ViewMode, Mode=TwoWay}" />
             </StackPanel>
         </Grid>
 

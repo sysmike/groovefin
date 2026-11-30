@@ -1,11 +1,9 @@
 using System.ComponentModel;
+using Groovefin.Core.Images;
 using Groovefin.Core.Settings;
 using Groovefin.Core.ViewModels;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
-using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 
 namespace Groovefin.App.Controls;
 
@@ -131,14 +129,10 @@ internal sealed partial class SongTableRow : Grid
         }
     }
 
-    /// <summary>
-    /// The title column's cell: the album's cover (#452), as big as <c>ListThumbnailSize</c> in the current density,
-    /// then the title. The cover is decorative: the row's name says it all.
-    /// </summary>
+    /// <summary>The title column's cell: the album's cover (#452, <see cref="RowCover"/>), then the title.</summary>
     private sealed partial class TitleCell : Grid
     {
-        private readonly Grid _frame;
-        private readonly Image _cover = new() { Stretch = Stretch.UniformToFill };
+        private readonly RowCover _cover = new();
 
         public TitleCell(TrackText text)
         {
@@ -146,23 +140,7 @@ internal sealed partial class SongTableRow : Grid
             ColumnSpacing = CoverSpacing;
             ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            _frame = new Grid
-            {
-                VerticalAlignment = VerticalAlignment.Center,
-                Background = (Brush)Application.Current.Resources["CardBackgroundFillColorSecondaryBrush"],
-                CornerRadius = (CornerRadius)Application.Current.Resources["ControlCornerRadius"],
-            };
-            AutomationProperties.SetAccessibilityView(_frame, AccessibilityView.Raw);
-            AutomationProperties.SetAccessibilityView(_cover, AccessibilityView.Raw);
-            _frame.Children.Add(new FontIcon
-            {
-                Glyph = "\uE93C",
-                FontSize = 16,
-                Foreground = (Brush)Application.Current.Resources["TextFillColorTertiaryBrush"],
-            });
-            _frame.Children.Add(_cover);
-            Children.Add(_frame);
+            Children.Add(_cover);
 
             text.VerticalAlignment = VerticalAlignment.Center;
             SetColumn(text, 1);
@@ -171,15 +149,7 @@ internal sealed partial class SongTableRow : Grid
 
         public TrackText Text { get; }
 
-        /// <summary>Shows <paramref name="cover"/>, at the density's thumbnail size, which may have changed since.</summary>
-        public void Show(Groovefin.Core.Images.ImageRequest? cover)
-        {
-            _frame.Width = _frame.Height = ThumbnailSize;
-            if (!Equals(Artwork.GetRequest(_cover), cover))
-            {
-                Artwork.SetRequest(_cover, cover);
-            }
-        }
+        public void Show(ImageRequest? cover) => _cover.Request = cover;
     }
 
     /// <summary>The list thumbnail's size in the current density: ThemeService changes it.</summary>

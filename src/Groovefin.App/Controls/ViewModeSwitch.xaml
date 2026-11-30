@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Groovefin.App.Controls.ViewModeSwitch"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    IsTabStop="False"
+    mc:Ignorable="d">
+
+    <!--  Grid view and List view of a library page (Albums, Artists, Playlists, Genres): exactly one is on.  -->
+    <StackPanel Orientation="Horizontal" Spacing="4">
+        <ToggleButton
+            x:Name="GridToggle"
+            x:Uid="GridViewToggle"
+            AutomationProperties.AutomationId="GridViewToggle"
+            Click="OnGridClick">
+            <FontIcon FontSize="16" Glyph="&#xF0E2;" />
+        </ToggleButton>
+        <ToggleButton
+            x:Name="ListToggle"
+            x:Uid="ListViewToggle"
+            AutomationProperties.AutomationId="ListViewToggle"
+            Click="OnListClick">
+            <FontIcon FontSize="16" Glyph="&#xE8FD;" />
+        </ToggleButton>
+    </StackPanel>
+</UserControl>
