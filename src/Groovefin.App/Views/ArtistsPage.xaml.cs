@@ -3,7 +3,6 @@ using System.Globalization;
 using Groovefin.App.Controls;
 using Groovefin.Core.Api;
 using Groovefin.Core.Services;
-using Groovefin.Core.Settings;
 using Groovefin.Core.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -106,16 +105,8 @@ internal sealed partial class ArtistsPage : Page
         }
     }
 
-    private void ApplyViewMode()
-    {
-        var grid = ViewModel.ViewMode == CollectionViewMode.Grid;
-        ArtistsView.ItemTemplate = (DataTemplate)Resources[grid ? "ArtistGridTemplate" : "ArtistListTemplate"];
-        ArtistsView.Layout = grid
-            ? new UniformGridLayout { MinItemWidth = ArtistsViewModel.TileWidth, MinColumnSpacing = 16, MinRowSpacing = 8 }
-            : new StackLayout { Spacing = 2 };
-        GridViewToggle.IsChecked = grid;
-        ListViewToggle.IsChecked = !grid;
-    }
+    private void ApplyViewMode() =>
+        ViewModeSwitch.Apply(ArtistsView, ViewModel.ViewMode, (DataTemplate)Resources["ArtistGridTemplate"], (DataTemplate)Resources["ArtistListTemplate"], ArtistsViewModel.TileWidth);
 
     /// <summary>Copies ViewModel state into the controls that are filled from code (sort, scope).</summary>
     private void SyncControls()
@@ -140,15 +131,6 @@ internal sealed partial class ArtistsPage : Page
         {
             ViewModel.AlbumArtistsOnly = ReferenceEquals(selected, AlbumArtistsItem);
         }
-    }
-
-    private void OnViewModeClick(object sender, RoutedEventArgs e)
-    {
-        ViewModel.ViewMode = ReferenceEquals(sender, ListViewToggle) ? CollectionViewMode.List : CollectionViewMode.Grid;
-
-        // A click on the toggle that is already on turns it off, but the view stays: keep it on.
-        GridViewToggle.IsChecked = ViewModel.ViewMode == CollectionViewMode.Grid;
-        ListViewToggle.IsChecked = ViewModel.ViewMode == CollectionViewMode.List;
     }
 
     private void OnArtistInvoked(ItemsView sender, ItemsViewItemInvokedEventArgs args)

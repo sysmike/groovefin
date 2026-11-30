@@ -134,20 +134,7 @@
                         <TextBlock x:Uid="PlaylistsNewText" />
                     </StackPanel>
                 </Button>
-                <ToggleButton
-                    x:Name="GridViewToggle"
-                    x:Uid="PlaylistsGridViewToggle"
-                    AutomationProperties.AutomationId="PlaylistsGridViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xF0E2;" />
-                </ToggleButton>
-                <ToggleButton
-                    x:Name="ListViewToggle"
-                    x:Uid="PlaylistsListViewToggle"
-                    AutomationProperties.AutomationId="PlaylistsListViewToggle"
-                    Click="OnViewModeClick">
-                    <FontIcon FontSize="16" Glyph="&#xE8FD;" />
-                </ToggleButton>
+                <controls:ViewModeSwitch Mode="{x:Bind ViewModel.ViewMode, Mode=TwoWay}" />
             </StackPanel>
         </Grid>
 
