@@ -113,7 +113,6 @@ internal sealed partial class AlbumsPage : Page
         CoverAnimation.StartOnList(AlbumsView, _openedAlbum);
     }
 
-
     private void LoadMoreIfNeeded()
     {
         var scroll = AlbumsView.ScrollView;
@@ -135,7 +134,7 @@ internal sealed partial class AlbumsPage : Page
         {
             case nameof(AlbumsViewModel.TotalCount):
                 CountText.Text = ViewModel.TotalCount > 0
-                    ? _strings.GetString("Albums_Count").Replace("{0}", ViewModel.TotalCount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), StringComparison.Ordinal)
+                    ? _strings.Format("Albums_Count", ViewModel.TotalCount.ToString("N0", System.Globalization.CultureInfo.CurrentCulture))
                     : string.Empty;
                 break;
             case nameof(AlbumsViewModel.ViewMode):

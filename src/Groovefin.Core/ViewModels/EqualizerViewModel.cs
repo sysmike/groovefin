@@ -137,7 +137,7 @@ public sealed partial class EqualizerViewModel : ObservableObject, IDisposable
 
     /// <summary>Formats a gain with its sign, e.g. "+3 dB", "0 dB", "-2.5 dB".</summary>
     internal string FormatDecibels(double gain) =>
-        Replace(_strings.GetString("Equalizer_Decibels"), gain.ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture));
+        _strings.Format("Equalizer_Decibels", gain.ToString("+0.#;-0.#;0", CultureInfo.CurrentCulture));
 
     /// <summary>Sets a band from its slider: the shown gains become the custom preset.</summary>
     internal void SetGain(int index, double gain)
@@ -176,8 +176,6 @@ public sealed partial class EqualizerViewModel : ObservableObject, IDisposable
     }
 
     private string FormatFrequency(double hertz) => hertz >= 1000
-        ? Replace(_strings.GetString("Equalizer_Kilohertz"), (hertz / 1000).ToString("0.#", CultureInfo.CurrentCulture))
-        : Replace(_strings.GetString("Equalizer_Hertz"), hertz.ToString("0", CultureInfo.CurrentCulture));
-
-    private static string Replace(string format, string value) => format.Replace("{0}", value, StringComparison.Ordinal);
+        ? _strings.Format("Equalizer_Kilohertz", (hertz / 1000).ToString("0.#", CultureInfo.CurrentCulture))
+        : _strings.Format("Equalizer_Hertz", hertz.ToString("0", CultureInfo.CurrentCulture));
 }

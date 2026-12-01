@@ -152,7 +152,7 @@ public static class KeyboardShortcuts
 
         if (key.StartsWith("NumberPad", StringComparison.OrdinalIgnoreCase) && DigitOf(key) is { } pad)
         {
-            return strings.GetString("Key_NumberPad").Replace("{0}", pad, StringComparison.Ordinal);
+            return strings.Format("Key_NumberPad", pad);
         }
 
         if (DigitOf(key) is { } digit)

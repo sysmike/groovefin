@@ -255,7 +255,8 @@ Media Foundation creates them with `RoActivateInstance`. So the equalizer runs a
   `ResourceFileTests` (Core tests, runs in CI) fails when the two languages differ in keys or
   `{0}` placeholders, when an `x:Uid` or a key named in code has no string, or when a string is unused.
   Keys are `Area_Name` (code) or `XUid.Property` (XAML). Numbers and dates are formatted with
-  `CultureInfo.CurrentCulture`.
+  `CultureInfo.CurrentCulture`. Code fills in placeholders with `strings.Format("Key", value, …)`, not
+  `string.Format`: a stray brace in a translation must not throw.
 - Every custom control sets `AutomationProperties`.
 - Loading rings are named for what they wait for (`LoadingRing`, `SignInProgressRing`, …); decorative
   elements such as images next to their name and `SiteIcon` use `AccessibilityView="Raw"`. The smoke test

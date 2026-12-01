@@ -95,8 +95,7 @@ public sealed partial class LyricsViewModel : ObservableObject, IDisposable
     public partial TimeSpan Offset { get; private set; }
 
     /// <summary>Gets the offset for display, e.g. "+0.25 s".</summary>
-    public string OffsetText => _strings.GetString("Lyrics_OffsetValue")
-        .Replace("{0}", Offset.TotalSeconds.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture), StringComparison.Ordinal);
+    public string OffsetText => _strings.Format("Lyrics_OffsetValue", Offset.TotalSeconds.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture));
 
     public double FontSize => _settings.Current.Lyrics.FontSize;
 

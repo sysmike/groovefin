@@ -57,10 +57,10 @@ internal sealed partial class CoverActions : UserControl
             _ => string.Empty,
         };
 
-        var play = _strings.GetString("Cover_Play").Replace("{0}", name, StringComparison.Ordinal);
+        var play = _strings.Format("Cover_Play", name);
         AutomationProperties.SetName(PlayButton, play);
         ToolTipService.SetToolTip(PlayButton, play);
-        var songs = _strings.GetString("Cover_ShowSongs").Replace("{0}", name, StringComparison.Ordinal);
+        var songs = _strings.Format("Cover_ShowSongs", name);
         AutomationProperties.SetName(SongsButton, songs);
         ToolTipService.SetToolTip(SongsButton, songs);
 

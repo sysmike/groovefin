@@ -396,7 +396,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     }
 
     private static string ShowAllNameOf(string title, IStringResources strings) =>
-        strings.GetString("HomeShelfShowAll").Replace("{0}", title, StringComparison.Ordinal);
+        strings.Format("HomeShelfShowAll", title);
 
     private CancellationToken RestartHighlight()
     {
@@ -442,8 +442,8 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
             {
                 Colour = colour?.ForWhiteText(),
                 IsFavourite = _favourites.IsFavourite(album.Id, album.IsFavorite),
-                PlayName = _strings.GetString("Cover_Play").Replace("{0}", album.Name, StringComparison.Ordinal),
-                ShuffleName = _strings.GetString("HomeHighlight_Shuffle").Replace("{0}", album.Name, StringComparison.Ordinal),
+                PlayName = _strings.Format("Cover_Play", album.Name),
+                ShuffleName = _strings.Format("HomeHighlight_Shuffle", album.Name),
             };
             return null;
         }
@@ -547,7 +547,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDisposable
     private void ShowArtist(HomeShelf shelf, Artist artist)
     {
         shelf.ArtistId = artist.Id;
-        shelf.Title = _strings.GetString("HomeShelf_MoreBy").Replace("{0}", artist.Name, StringComparison.Ordinal);
+        shelf.Title = _strings.Format("HomeShelf_MoreBy", artist.Name);
         shelf.ShowAllName = ShowAllNameOf(shelf.Title, _strings);
     }
 

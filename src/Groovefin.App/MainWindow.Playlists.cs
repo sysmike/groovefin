@@ -199,7 +199,7 @@ internal sealed partial class MainWindow
         else if (e.DataView.Contains(TrackDrag.DataFormat))
         {
             e.AcceptedOperation = DataPackageOperation.Copy;
-            e.DragUIOverride.Caption = _strings.GetString("Drag_AddToPlaylist").Replace("{0}", playlist.Name, StringComparison.Ordinal);
+            e.DragUIOverride.Caption = _strings.Format("Drag_AddToPlaylist", playlist.Name);
             e.Handled = true;
         }
     }

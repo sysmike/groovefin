@@ -50,12 +50,10 @@ public sealed partial class ShortcutItemViewModel : ObservableObject
     public string AccessibleName => Description + ", " + Keys;
 
     /// <summary>Gets the name of the Change button, e.g. "Change the keys for Next track".</summary>
-    public string ChangeName => _strings.GetString("Shortcuts_ChangeName").Replace("{0}", Description, StringComparison.Ordinal);
+    public string ChangeName => _strings.Format("Shortcuts_ChangeName", Description);
 
     /// <summary>Gets the name of the Reset button, e.g. "Reset Next track to Ctrl+Right".</summary>
-    public string ResetName => _strings.GetString("Shortcuts_ResetName")
-        .Replace("{0}", Description, StringComparison.Ordinal)
-        .Replace("{1}", DefaultKeys, StringComparison.Ordinal);
+    public string ResetName => _strings.Format("Shortcuts_ResetName", Description, DefaultKeys);
 
     public IRelayCommand ResetCommand { get; }
 
@@ -98,7 +96,7 @@ public sealed partial class ShortcutsViewModel : ObservableObject, IDisposable
     public string PromptFor(ShortcutItemViewModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return _strings.GetString("Shortcuts_Prompt").Replace("{0}", item.Description, StringComparison.Ordinal);
+        return _strings.Format("Shortcuts_Prompt", item.Description);
     }
 
     /// <summary>What the dialog shows after the user pressed <paramref name="gesture"/> for <paramref name="item"/>.</summary>
@@ -117,8 +115,7 @@ public sealed partial class ShortcutsViewModel : ObservableObject, IDisposable
             GestureCheck.Unsupported => _strings.GetString("Shortcuts_Unsupported"),
             GestureCheck.NeedsModifier => _strings.GetString("Shortcuts_NeedsModifier"),
             GestureCheck.Reserved => _strings.GetString("Shortcuts_Reserved"),
-            _ when check.InUseBy is { } other => _strings.GetString("Shortcuts_InUse")
-                .Replace("{0}", KeyboardShortcuts.Describe(other, _strings), StringComparison.Ordinal),
+            _ when check.InUseBy is { } other => _strings.Format("Shortcuts_InUse", KeyboardShortcuts.Describe(other, _strings)),
             _ => null,
         };
         return new ShortcutPreview(keys, problem, check.CanAssign);

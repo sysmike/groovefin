@@ -39,7 +39,7 @@ public sealed record PlaylistItem(Playlist Playlist, ImageRequest? Image, string
     {
         ArgumentNullException.ThrowIfNull(strings);
         var count = trackCount is { } n
-            ? strings.GetString(n == 1 ? "Album_TrackCountOne" : "Album_TrackCount").Replace("{0}", n.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)
+            ? strings.Format(n == 1 ? "Album_TrackCountOne" : "Album_TrackCount", n.ToString(CultureInfo.CurrentCulture))
             : string.Empty;
         var length = duration is { } d && d > TimeSpan.Zero ? Durations.Track(d) : string.Empty;
         return string.Join(" · ", new[] { count, length }.Where(s => s.Length > 0));

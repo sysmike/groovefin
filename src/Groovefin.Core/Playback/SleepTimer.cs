@@ -62,7 +62,7 @@ public sealed partial class SleepTimer : ObservableObject, IDisposable
     /// <summary>Gets what the timer does, for the button's tooltip and name: "Sleep timer", "Pauses in 23 min", ….</summary>
     public string Description => Mode switch
     {
-        SleepTimerMode.Minutes => _strings.GetString("SleepTimer_PausesIn").Replace("{0}", MinutesLeft.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal),
+        SleepTimerMode.Minutes => _strings.Format("SleepTimer_PausesIn", MinutesLeft.ToString(CultureInfo.CurrentCulture)),
         SleepTimerMode.EndOfTrack => _strings.GetString("SleepTimer_PausesAfterTrack"),
         SleepTimerMode.EndOfAlbum => _strings.GetString("SleepTimer_PausesAfterAlbum"),
         _ => _strings.GetString("SleepTimer_Off"),

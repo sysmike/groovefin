@@ -71,7 +71,7 @@ public sealed partial class PlaylistNavItem : UserControl
     public async void Show(string name, string details, ImageRequest? cover)
     {
         NameText.Text = name;
-        _playName = _strings.GetString("Cover_Play").Replace("{0}", name, StringComparison.Ordinal);
+        _playName = _strings.Format("Cover_Play", name);
         SetPlayName();
         DetailsText.Text = details;
         DetailsText.Visibility = details.Length > 0 ? Visibility.Visible : Visibility.Collapsed;

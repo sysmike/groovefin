@@ -195,7 +195,7 @@ public sealed partial class SignInViewModel(
 
         var accepted = await dialogs.ConfirmAsync(
             strings.GetString("SignIn_UnencryptedTitle"),
-            strings.GetString("SignIn_UnencryptedMessage").Replace("{0}", server.Name, StringComparison.Ordinal),
+            strings.Format("SignIn_UnencryptedMessage", server.Name),
             strings.GetString("SignIn_UnencryptedAccept"),
             strings.GetString("Dialog_Cancel"));
         if (accepted)

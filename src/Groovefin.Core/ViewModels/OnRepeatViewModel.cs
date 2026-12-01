@@ -99,7 +99,7 @@ public sealed partial class OnRepeatViewModel(
             foreach (var entry in ranked.Where(e => tracks.ContainsKey(e.TrackId)))
             {
                 var track = tracks[entry.TrackId];
-                var plays = strings.GetString("OnRepeat_Plays").Replace("{0}", entry.Plays.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal);
+                var plays = strings.Format("OnRepeat_Plays", entry.Plays.ToString(CultureInfo.CurrentCulture));
                 Entries.Add(new OnRepeatItem(track, Entries.Count + 1, entry.Plays, plays, favourites.IsFavourite(track.Id, track.IsFavorite), CoverSizes.RowCover(track, DisplayScale)));
             }
 
@@ -141,7 +141,7 @@ public sealed partial class OnRepeatViewModel(
     private async Task SaveAsPlaylistAsync()
     {
         var date = time.GetLocalNow().ToString("d", CultureInfo.CurrentCulture);
-        var name = strings.GetString("OnRepeat_PlaylistName").Replace("{0}", date, StringComparison.Ordinal);
+        var name = strings.Format("OnRepeat_PlaylistName", date);
         try
         {
             var id = await playlists.CreateAsync(name, [.. Entries.Select(e => e.Track.Id)]);
