@@ -3,6 +3,7 @@ using Groovefin.Core.Api;
 using Groovefin.Core.Navigation;
 using Groovefin.Core.Servers;
 using Groovefin.Core.Services;
+using Groovefin.Core.Tests.TestDoubles;
 using Groovefin.Core.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
@@ -19,14 +20,13 @@ public sealed class SignInViewModelTests
 
     private readonly IServerManager _servers = Substitute.For<IServerManager>();
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly IAuthenticationService _authentication = Substitute.For<IAuthenticationService>();
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
     private readonly FakeTimeProvider _time = new();
 
     public SignInViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _servers.Servers.Returns([Alpha, Beta, Plain, Secure]);
         _servers.ActiveServer.Returns(Alpha);
     }

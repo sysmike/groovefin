@@ -5,6 +5,7 @@ using Groovefin.Core.Models;
 using Groovefin.Core.Notifications;
 using Groovefin.Core.Playback;
 using Groovefin.Core.Services;
+using Groovefin.Core.Tests.TestDoubles;
 
 namespace Groovefin.Core.Tests.Playback;
 
@@ -14,14 +15,13 @@ public sealed class AddToPlaylistTests
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
     private readonly INotificationService _notifications = Substitute.For<INotificationService>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly WeakReferenceMessenger _messenger = new();
     private readonly List<string> _added = [];
     private readonly AddToPlaylist _sut;
 
     public AddToPlaylistTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Playlist_Added").Returns("{0} songs to {1}");
         _strings.GetString("Playlist_AddedOne").Returns("{0} song to {1}");
         _strings.GetString("Playlist_DuplicateOne").Returns("{0} is in {1}");

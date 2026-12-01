@@ -1,6 +1,7 @@
 using Groovefin.Core.Mixes;
 using Groovefin.Core.Models;
 using Groovefin.Core.Services;
+using Groovefin.Core.Tests.TestDoubles;
 using Groovefin.Core.ViewModels;
 
 namespace Groovefin.Core.Tests.Mixes;
@@ -9,9 +10,7 @@ public sealed class MixEditorViewModelTests
 {
     private static readonly Genre[] Genres = [new("g2", "Rock"), new("g1", "Ambient")];
 
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
-
-    public MixEditorViewModelTests() => _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
+    private readonly IStringResources _strings = TestStrings.Keys();
 
     private MixEditorViewModel Sut(MixRules? existing = null) => new(_strings, Genres, existing);
 

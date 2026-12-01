@@ -18,13 +18,12 @@ public sealed class UpdateCheckerTests : IDisposable
     private readonly InMemorySettingsService _settings = new();
     private readonly FakeNetworkStatus _network = new();
     private readonly INotificationService _notifications = Substitute.For<INotificationService>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly FakeTimeProvider _time = new();
     private readonly UpdateChecker _sut;
 
     public UpdateCheckerTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Updates_NotificationTitle").Returns("Groovefin {0} is available");
         _strings.GetString("Updates_Available").Returns("Groovefin {0} is available.");
         _source.GetLatestAsync(Arg.Any<CancellationToken>()).Returns(Newer);

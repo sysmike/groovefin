@@ -21,7 +21,7 @@ public sealed class DownloadsViewModelTests : IDisposable
     private readonly InMemorySettingsService _settings = new();
     private readonly FakeNetworkStatus _network = new();
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly IFolderPicker _picker = Substitute.For<IFolderPicker>();
     private readonly string _chosen = Path.Join(Path.GetTempPath(), "groovefin-tests", Guid.NewGuid().ToString("N"));
     private readonly DownloadManager _downloads;
@@ -29,7 +29,6 @@ public sealed class DownloadsViewModelTests : IDisposable
 
     public DownloadsViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Downloads_Status").Returns("{0} of {1} · {2}");
         _strings.GetString("Downloads_FormatAac").Returns("AAC {0}");
         _strings.GetString("Downloads_Failure").Returns("{0}: {1}");

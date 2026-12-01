@@ -25,13 +25,12 @@ public sealed class DownloadListViewModelTests : IDisposable
     private readonly InMemorySettingsService _settings = new();
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly DownloadManager _downloads;
     private readonly DownloadListViewModel _sut;
 
     public DownloadListViewModelTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Downloads_ItemDownloaded").Returns("{0} songs · {1}");
         _strings.GetString("Downloads_ItemFailed").Returns("{0} failed: {1}: {2}");
         _strings.GetString("Downloads_KindAlbumBy").Returns("Album by {0}");

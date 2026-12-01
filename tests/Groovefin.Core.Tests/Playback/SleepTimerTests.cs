@@ -13,7 +13,7 @@ public sealed class SleepTimerTests : IDisposable
     private readonly FakePlaybackEngine _engine;
     private readonly QueueManager _queue = new(new Random(1));
     private readonly IPlayer _player = Substitute.For<IPlayer>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly SleepTimer _sut;
 
     public SleepTimerTests()
@@ -21,7 +21,6 @@ public sealed class SleepTimerTests : IDisposable
         _engine = new FakePlaybackEngine(time: _time);
         _player.Engine.Returns(_engine);
         _player.Queue.Returns(_queue);
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _sut = new SleepTimer(_player, _time, _strings);
         _engine.Volume = 0.8;
     }

@@ -1,15 +1,15 @@
 using Groovefin.Core.Mixes;
 using Groovefin.Core.Services;
+using Groovefin.Core.Tests.TestDoubles;
 
 namespace Groovefin.Core.Tests.Mixes;
 
 public sealed class MixSummaryTests
 {
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
 
     public MixSummaryTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Mix_Size").Returns("{0} songs");
     }
 

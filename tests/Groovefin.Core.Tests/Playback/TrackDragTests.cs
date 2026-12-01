@@ -3,6 +3,7 @@ using Groovefin.Core.Models;
 using Groovefin.Core.Notifications;
 using Groovefin.Core.Playback;
 using Groovefin.Core.Services;
+using Groovefin.Core.Tests.TestDoubles;
 
 namespace Groovefin.Core.Tests.Playback;
 
@@ -20,8 +21,7 @@ public sealed class TrackDragTests
 
     public TrackDragTests()
     {
-        var strings = Substitute.For<IStringResources>();
-        strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
+        var strings = TestStrings.Keys();
         var addToPlaylist = new AddToPlaylist(_playlists, Substitute.For<IDialogService>(), Substitute.For<INotificationService>(), _errors, strings, new CommunityToolkit.Mvvm.Messaging.WeakReferenceMessenger());
         _sut = new TrackDrag(_library, _player, addToPlaylist, _errors);
     }

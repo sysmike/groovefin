@@ -22,7 +22,7 @@ public sealed class StatisticsViewModelTests
     private readonly IPlayer _player = Substitute.For<IPlayer>();
     private readonly INavigationService _navigation = Substitute.For<INavigationService>();
     private readonly IErrorReporter _errors = Substitute.For<IErrorReporter>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly WeakReferenceMessenger _messenger = new();
     private readonly List<StatisticsPeriod> _asked = [];
     private Func<StatisticsPeriod, ListeningReport> _reports;
@@ -37,7 +37,6 @@ public sealed class StatisticsViewModelTests
             _asked.Add(period);
             return _reports(period);
         });
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("OnRepeat_Plays").Returns("{0} plays");
         _strings.GetString("Statistics_OnePlay").Returns("1 play");
         _strings.GetString("Statistics_Change").Returns("{0} compared with {1}");

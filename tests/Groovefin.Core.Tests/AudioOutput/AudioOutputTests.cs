@@ -12,11 +12,10 @@ public sealed class AudioOutputTests
 
     private readonly IAudioOutput _output = Substitute.For<IAudioOutput>();
     private readonly InMemorySettingsService _settings = new();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
 
     public AudioOutputTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Settings_OutputMissing").Returns("{0} (not connected)");
         _output.GetDevicesAsync().Returns([Speakers, Headphones]);
     }

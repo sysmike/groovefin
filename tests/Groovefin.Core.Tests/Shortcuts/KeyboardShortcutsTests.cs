@@ -1,15 +1,15 @@
 using Groovefin.Core.Services;
 using Groovefin.Core.Shortcuts;
+using Groovefin.Core.Tests.TestDoubles;
 
 namespace Groovefin.Core.Tests.Shortcuts;
 
 public sealed class KeyboardShortcutsTests
 {
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
 
     public KeyboardShortcutsTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Key_Ctrl").Returns("Strg");
         _strings.GetString("Key_Alt").Returns("Alt");
         _strings.GetString("Key_Shift").Returns("Umschalt");

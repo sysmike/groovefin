@@ -3,6 +3,7 @@ using Groovefin.Core.Api;
 using Groovefin.Core.Notifications;
 using Groovefin.Core.Playback;
 using Groovefin.Core.Services;
+using Groovefin.Core.Tests.TestDoubles;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
@@ -11,13 +12,12 @@ namespace Groovefin.Core.Tests.Notifications;
 public sealed class ErrorReporterTests
 {
     private readonly INotificationService _notifications = Substitute.For<INotificationService>();
-    private readonly IStringResources _strings = Substitute.For<IStringResources>();
+    private readonly IStringResources _strings = TestStrings.Keys();
     private readonly FakeLogger<ErrorReporter> _logger = new();
     private readonly ErrorReporter _sut;
 
     public ErrorReporterTests()
     {
-        _strings.GetString(Arg.Any<string>()).Returns(call => call.Arg<string>());
         _strings.GetString("Error_Server").Returns("Server error (HTTP {0}).");
         _sut = new ErrorReporter(_notifications, _strings, _logger);
     }
