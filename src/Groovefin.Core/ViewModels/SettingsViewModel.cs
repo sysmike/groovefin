@@ -88,7 +88,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             .Select(kbps => new BitrateOption(
                 kbps,
                 kbps is { } value
-                    ? strings.GetString("Settings_Kbps").Replace("{0}", value.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)
+                    ? strings.Format("Settings_Kbps", value.ToString(CultureInfo.CurrentCulture))
                     : strings.GetString("Settings_OriginalQuality")))
             .ToList();
         LanguageOptions =
@@ -107,7 +107,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         [
             .. CrossfadeSeconds.Select(s => s == 0
                 ? strings.GetString("Settings_CrossfadeOff")
-                : strings.GetString("Settings_Seconds").Replace("{0}", s.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)),
+                : strings.Format("Settings_Seconds", s.ToString(CultureInfo.CurrentCulture))),
         ];
     }
 
@@ -556,7 +556,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public AppVersion Version { get; }
 
     /// <summary>Gets the version for display, e.g. "Version 1.0.0".</summary>
-    public string VersionText => _strings.GetString("Settings_Version").Replace("{0}", Version.Version, StringComparison.Ordinal);
+    public string VersionText => _strings.Format("Settings_Version", Version.Version);
 
     /// <summary>Gets the page of the commit the app was built from, or <see langword="null"/> when unknown.</summary>
     public Uri? CommitUri => Version.Commit is { } sha ? ProjectLinks.Commit(sha) : null;
@@ -676,7 +676,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         try
         {
             var bytes = await _cache.GetSizeAsync(cancellationToken);
-            CacheSizeText = _strings.GetString("Settings_CacheUsed").Replace("{0}", ByteSizes.Format(bytes, _strings), StringComparison.Ordinal);
+            CacheSizeText = _strings.Format("Settings_CacheUsed", ByteSizes.Format(bytes, _strings));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

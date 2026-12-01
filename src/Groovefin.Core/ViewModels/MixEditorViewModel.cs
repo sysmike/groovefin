@@ -32,7 +32,7 @@ public sealed partial class MixEditorViewModel : ObservableObject
         NotPlayedOptions = [.. MixEditorPresets.NotPlayed.Keys.Select(strings.GetString)];
         AddedOptions = [.. MixEditorPresets.Added.Keys.Select(strings.GetString)];
         OrderOptions = [.. MixEditorPresets.OrderKeys.Select(strings.GetString)];
-        SizeOptions = [.. MixEditorPresets.Sizes.Select(size => strings.GetString("Mix_Size").Replace("{0}", size.ToString(System.Globalization.CultureInfo.CurrentCulture), StringComparison.Ordinal))];
+        SizeOptions = [.. MixEditorPresets.Sizes.Select(size => strings.Format("Mix_Size", size.ToString(System.Globalization.CultureInfo.CurrentCulture)))];
 
         var rules = existing ?? new MixRules();
         Name = rules.Name;

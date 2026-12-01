@@ -183,7 +183,7 @@ public sealed partial class MixViewModel(
             Entries.Clear();
             foreach (var track in tracks)
             {
-                var plays = strings.GetString("OnRepeat_Plays").Replace("{0}", track.PlayCount.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal);
+                var plays = strings.Format("OnRepeat_Plays", track.PlayCount.ToString(CultureInfo.CurrentCulture));
                 Entries.Add(new OnRepeatItem(track, Entries.Count + 1, track.PlayCount, plays, favourites.IsFavourite(track.Id, track.IsFavorite), CoverSizes.RowCover(track, DisplayScale)));
             }
 

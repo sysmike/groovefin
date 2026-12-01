@@ -166,9 +166,10 @@ public sealed partial class SearchViewModel(
         HasPlaylists = Playlists.Count > 0;
         HasGenres = Genres.Count > 0;
         Summary = results.Count == 0
-            ? strings.GetString("Search_NoResults").Replace("{0}", Query, StringComparison.Ordinal)
-            : strings.GetString(results.Count == 1 ? "Search_OneResult" : "Search_Results")
-                .Replace("{0}", results.Count.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)
-                .Replace("{1}", Query, StringComparison.Ordinal);
+            ? strings.Format("Search_NoResults", Query)
+            : strings.Format(
+                results.Count == 1 ? "Search_OneResult" : "Search_Results",
+                results.Count.ToString(CultureInfo.CurrentCulture),
+                Query);
     }
 }

@@ -333,7 +333,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasSongs))]
     private async Task SaveSongsAsPlaylistAsync()
     {
-        var name = _strings.GetString("Statistics_PlaylistName").Replace("{0}", PeriodName, StringComparison.Ordinal);
+        var name = _strings.Format("Statistics_PlaylistName", PeriodName);
         try
         {
             var id = await _playlists.CreateAsync(name, [.. _songs.Select(s => s.Track.Id)]);
@@ -466,8 +466,8 @@ public sealed partial class StatisticsViewModel : ObservableObject
         SongsChange = Change(totals.SongCount, previous?.SongCount, previousName);
         ArtistsChange = Change(totals.ArtistCount, previous?.ArtistCount, previousName);
         Coverage = report is null ? string.Empty
-            : report.Period.IsAllTime ? Format("Statistics_ChartsSince", report.HistoryStart.ToString("D", culture))
-            : report.IsPartial ? Format("Statistics_Since", report.HistoryStart.ToString("D", culture))
+            : report.Period.IsAllTime ? _strings.Format("Statistics_ChartsSince", report.HistoryStart.ToString("D", culture))
+            : report.IsPartial ? _strings.Format("Statistics_Since", report.HistoryStart.ToString("D", culture))
             : string.Empty;
 
         var byMonth = report is { Period.Range: StatisticsRange.Year or StatisticsRange.AllTime };
@@ -477,12 +477,12 @@ public sealed partial class StatisticsViewModel : ObservableObject
         ActivityEnd = activity.Count > 0 ? BarName(activity[activity.Count - 1].Start, byMonth, culture) : string.Empty;
         var busiest = activity.Where(b => b.Plays > 0).OrderByDescending(b => b.Plays).ThenBy(b => b.Start).FirstOrDefault();
         ActivitySummary = busiest is null ? string.Empty
-            : Format("Statistics_MostOn", BarName(busiest.Start, byMonth, culture), PlaysText(busiest.Plays));
+            : _strings.Format("Statistics_MostOn", BarName(busiest.Start, byMonth, culture), PlaysText(busiest.Plays));
 
         var hours = report?.Hours ?? [];
         Fill(Hours, hours.Select((plays, hour) => (HourName(hour, culture), plays)).ToList());
         var peak = hours.Count == 0 ? -1 : hours.Max() > 0 ? hours.ToList().IndexOf(hours.Max()) : -1;
-        HoursSummary = peak < 0 ? string.Empty : Format("Statistics_MostAt", HourName(peak, culture));
+        HoursSummary = peak < 0 ? string.Empty : _strings.Format("Statistics_MostAt", HourName(peak, culture));
 
         TopArtists.Replace(artists.Select(a => new ArtistItem(a.Item, ImageRequest.Primary(a.Item.Id, a.Item.PrimaryImageTag, TileWidth, DisplayScale))
         {
@@ -541,7 +541,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
         foreach (var (name, plays) in bars)
         {
             var height = most == 0 || plays == 0 ? 0 : Math.Max(2, Math.Round(ChartHeight * plays / most));
-            chart.Add(new ChartBar(height, Format("Statistics_Bar", name, PlaysText(plays))));
+            chart.Add(new ChartBar(height, _strings.Format("Statistics_Bar", name, PlaysText(plays))));
         }
     }
 
@@ -555,7 +555,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
 
         var change = (current - before) / before;
         var text = change.ToString("+0%;-0%;0%", CultureInfo.CurrentCulture);
-        return Format("Statistics_Change", text, previousName);
+        return _strings.Format("Statistics_Change", text, previousName);
     }
 
     private static string BarName(DateTime start, bool byMonth, CultureInfo culture) =>
@@ -566,18 +566,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
 
     private string PlaysText(int plays) => plays == 1
         ? _strings.GetString("Statistics_OnePlay")
-        : _strings.GetString("OnRepeat_Plays").Replace("{0}", plays.ToString("N0", CultureInfo.CurrentCulture), StringComparison.Ordinal);
-
-    private string Format(string key, params string[] values)
-    {
-        var text = _strings.GetString(key);
-        for (var i = 0; i < values.Length; i++)
-        {
-            text = text.Replace($"{{{i}}}", values[i], StringComparison.Ordinal);
-        }
-
-        return text;
-    }
+        : _strings.Format("OnRepeat_Plays", plays.ToString("N0", CultureInfo.CurrentCulture));
 
     /// <summary>A heart was toggled elsewhere (now playing bar, favourites page, a context menu).</summary>
     private void OnFavouriteChanged(FavouriteChangedMessage message) => _songs.Follow(message);

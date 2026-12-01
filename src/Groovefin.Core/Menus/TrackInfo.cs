@@ -28,7 +28,6 @@ public static class TrackInfo
         ArgumentNullException.ThrowIfNull(strings);
         var culture = CultureInfo.CurrentCulture;
         var track = details.Track;
-        string Format(string key, string value) => strings.GetString(key).Replace("{0}", value, StringComparison.Ordinal);
         string YesNo(bool value) => strings.GetString(value ? "Info_Yes" : "Info_No");
 
         var tags = new Rows(strings);
@@ -56,22 +55,22 @@ public static class TrackInfo
         foreach (var (key, id) in details.ProviderIds)
         {
             tags.AddLabelled(
-                ProviderLabels.TryGetValue(key, out var label) ? strings.GetString(label) : Format("Info_ProviderId", key),
+                ProviderLabels.TryGetValue(key, out var label) ? strings.GetString(label) : strings.Format("Info_ProviderId", key),
                 id);
         }
 
         var file = new Rows(strings);
         file.Add("Info_Format", Upper(details.Container));
         file.Add("Info_Codec", Upper(details.Codec));
-        file.Add("Info_Bitrate", details.Bitrate is { } bitrate ? Format("Info_BitrateValue", Math.Round(bitrate / 1000d).ToString("N0", culture)) : null);
-        file.Add("Info_SampleRate", details.SampleRate is { } rate ? Format("Info_SampleRateValue", (rate / 1000d).ToString("0.#", culture)) : null);
-        file.Add("Info_BitDepth", details.BitDepth is { } depth ? Format("Info_BitDepthValue", depth.ToString(culture)) : null);
+        file.Add("Info_Bitrate", details.Bitrate is { } bitrate ? strings.Format("Info_BitrateValue", Math.Round(bitrate / 1000d).ToString("N0", culture)) : null);
+        file.Add("Info_SampleRate", details.SampleRate is { } rate ? strings.Format("Info_SampleRateValue", (rate / 1000d).ToString("0.#", culture)) : null);
+        file.Add("Info_BitDepth", details.BitDepth is { } depth ? strings.Format("Info_BitDepthValue", depth.ToString(culture)) : null);
         file.Add("Info_Channels", details.Channels switch
         {
             null or <= 0 => null,
             1 => strings.GetString("Info_Mono"),
             2 => strings.GetString("Info_Stereo"),
-            { } channels => Format("Info_ChannelCount", channels.ToString(culture)),
+            { } channels => strings.Format("Info_ChannelCount", channels.ToString(culture)),
         });
         file.Add("Info_Size", details.Size is { } size ? ByteSizes.Format(size, strings) : null);
         file.Add("Info_Path", details.Path);
@@ -89,7 +88,7 @@ public static class TrackInfo
                 .Select(s => new DetailSection(strings.GetString(s.Item1), s.Item2.ToList())),
         ];
 
-        string? Gain(double? gain) => gain is { } value ? Format("Info_GainValue", value.ToString("+0.0;-0.0;0.0", culture)) : null;
+        string? Gain(double? gain) => gain is { } value ? strings.Format("Info_GainValue", value.ToString("+0.0;-0.0;0.0", culture)) : null;
     }
 
     private static string Join(IEnumerable<string> values) => string.Join(", ", values.Where(v => !string.IsNullOrWhiteSpace(v)));

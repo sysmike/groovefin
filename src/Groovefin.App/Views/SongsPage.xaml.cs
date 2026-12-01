@@ -121,7 +121,7 @@ internal sealed partial class SongsPage : Page
         {
             case nameof(SongsViewModel.TotalCount):
                 CountText.Text = ViewModel.TotalCount > 0
-                    ? _strings.GetString("Songs_Count").Replace("{0}", ViewModel.TotalCount.ToString("N0", CultureInfo.CurrentCulture), StringComparison.Ordinal)
+                    ? _strings.Format("Songs_Count", ViewModel.TotalCount.ToString("N0", CultureInfo.CurrentCulture))
                     : string.Empty;
                 break;
             case nameof(SongsViewModel.IsLoading) when !ViewModel.IsLoading:
@@ -207,7 +207,7 @@ internal sealed partial class SongsPage : Page
         if (column.SortDescending is { } descending)
         {
             content.Children.Add(new FontIcon { Glyph = descending ? "" : "", FontSize = 10, VerticalAlignment = VerticalAlignment.Center });
-            name = _strings.GetString(descending ? "Songs_SortedDescending" : "Songs_SortedAscending").Replace("{0}", name, StringComparison.Ordinal);
+            name = _strings.Format(descending ? "Songs_SortedDescending" : "Songs_SortedAscending", name);
         }
 
         button.Content = content;

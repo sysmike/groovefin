@@ -56,7 +56,7 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
         FormatOptions =
         [
             .. Formats.Select(kbps => kbps is { } value
-                ? strings.GetString("Downloads_FormatAac").Replace("{0}", value.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)
+                ? strings.Format("Downloads_FormatAac", value.ToString(CultureInfo.CurrentCulture))
                 : strings.GetString("Downloads_FormatOriginal")),
         ];
 
@@ -66,7 +66,7 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
             {
                 0 => strings.GetString("Downloads_FullReadAlways"),
                 24 => strings.GetString("Downloads_FullReadDaily"),
-                _ => strings.GetString("Downloads_FullReadHours").Replace("{0}", hours.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal),
+                _ => strings.Format("Downloads_FullReadHours", hours.ToString(CultureInfo.CurrentCulture)),
             }),
         ];
 
@@ -263,9 +263,10 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
 
         MoveMessage = result.Outcome switch
         {
-            DownloadMoveOutcome.NotEnoughSpace => _strings.GetString("Downloads_MoveNotEnoughSpace")
-                .Replace("{0}", ByteSizes.Format(result.Needed, _strings), StringComparison.Ordinal)
-                .Replace("{1}", ByteSizes.Format(result.Free, _strings), StringComparison.Ordinal),
+            DownloadMoveOutcome.NotEnoughSpace => _strings.Format(
+                "Downloads_MoveNotEnoughSpace",
+                ByteSizes.Format(result.Needed, _strings),
+                ByteSizes.Format(result.Free, _strings)),
             DownloadMoveOutcome.NotLocal => _strings.GetString("Downloads_MoveNotLocal"),
             DownloadMoveOutcome.Inside => _strings.GetString("Downloads_MoveInside"),
             DownloadMoveOutcome.Failed => _strings.GetString("Downloads_MoveFailed"),
@@ -285,9 +286,10 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
         }
 
         MoveProgress = progress.Total > 0 ? 100.0 * progress.Moved / progress.Total : 0;
-        MoveText = _strings.GetString("Downloads_MoveProgress")
-            .Replace("{0}", ByteSizes.Format(progress.Moved, _strings), StringComparison.Ordinal)
-            .Replace("{1}", ByteSizes.Format(progress.Total, _strings), StringComparison.Ordinal);
+        MoveText = _strings.Format(
+            "Downloads_MoveProgress",
+            ByteSizes.Format(progress.Moved, _strings),
+            ByteSizes.Format(progress.Total, _strings));
     }
 
     /// <summary>Syncs at once; on a metered connection with downloads there off, it asks first.</summary>
@@ -320,7 +322,7 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
         var size = ByteSizes.Format(_downloads.Status.Bytes, _strings);
         if (!await _dialogs.ConfirmAsync(
                 _strings.GetString("Downloads_RemoveTitle"),
-                _strings.GetString("Downloads_RemoveMessage").Replace("{0}", size, StringComparison.Ordinal),
+                _strings.Format("Downloads_RemoveMessage", size),
                 _strings.GetString("Downloads_RemoveConfirm"),
                 _strings.GetString("Dialog_Cancel")))
         {
@@ -388,8 +390,8 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
 
     private Task<bool> ConfirmLargeAsync(DownloadEstimate estimate) =>
         _dialogs.ConfirmAsync(
-            _strings.GetString("Downloads_LargeTitle").Replace("{0}", estimate.Songs.ToString("N0", CultureInfo.CurrentCulture), StringComparison.Ordinal),
-            _strings.GetString("Downloads_LargeMessage").Replace("{0}", ByteSizes.Format(estimate.Bytes, _strings), StringComparison.Ordinal),
+            _strings.Format("Downloads_LargeTitle", estimate.Songs.ToString("N0", CultureInfo.CurrentCulture)),
+            _strings.Format("Downloads_LargeMessage", ByteSizes.Format(estimate.Bytes, _strings)),
             _strings.GetString("Downloads_LargeConfirm"),
             _strings.GetString("Dialog_Cancel"));
 
@@ -432,7 +434,7 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
     /// </summary>
     internal static string Activity(DownloadStatus status, DownloadSettings settings, IStringResources strings) => status switch
     {
-        { Current: { } name } => strings.GetString("Downloads_Current").Replace("{0}", name, StringComparison.Ordinal),
+        { Current: { } name } => strings.Format("Downloads_Current", name),
         { IsSyncing: true } => strings.GetString("Downloads_Checking"),
         { Stopped: DownloadStop.None } => string.Empty,
         { Stopped: var stop } when !settings.AnyCollection && stop is not (DownloadStop.LowDisk or DownloadStop.FolderMissing) => string.Empty,
@@ -448,19 +450,18 @@ public sealed partial class DownloadsViewModel : ObservableObject, IDisposable
         HasDownloads = status.Bytes > 0;
         StatusText = status.Wanted == 0 && status.Bytes == 0
             ? _strings.GetString("Downloads_StatusNone")
-            : _strings.GetString("Downloads_Status")
-                .Replace("{0}", status.Downloaded.ToString("N0", CultureInfo.CurrentCulture), StringComparison.Ordinal)
-                .Replace("{1}", status.Wanted.ToString("N0", CultureInfo.CurrentCulture), StringComparison.Ordinal)
-                .Replace("{2}", ByteSizes.Format(status.Bytes, _strings), StringComparison.Ordinal);
+            : _strings.Format(
+                "Downloads_Status",
+                status.Downloaded.ToString("N0", CultureInfo.CurrentCulture),
+                status.Wanted.ToString("N0", CultureInfo.CurrentCulture),
+                ByteSizes.Format(status.Bytes, _strings));
         ActivityText = _checkingSize ? _strings.GetString("Downloads_CheckingSize") : Activity(status, Current, _strings);
 
         Failures.Clear();
         foreach (var failure in status.Failures)
         {
             var key = failure.Attempts >= DownloadManager.MaxAttempts ? "Downloads_FailureGivenUp" : "Downloads_Failure";
-            Failures.Add(_strings.GetString(key)
-                .Replace("{0}", failure.TrackName, StringComparison.Ordinal)
-                .Replace("{1}", failure.Reason, StringComparison.Ordinal));
+            Failures.Add(_strings.Format(key, failure.TrackName, failure.Reason));
         }
 
         HasFailures = Failures.Count > 0;

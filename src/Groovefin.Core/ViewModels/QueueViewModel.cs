@@ -206,7 +206,7 @@ public sealed partial class QueueViewModel : ObservableObject, IDisposable
             _notifications.Show(new AppNotification(
                 NotificationSeverity.Success,
                 _strings.GetString("Queue_SavedTitle"),
-                _strings.GetString("Queue_SavedMessage").Replace("{0}", name.Trim(), StringComparison.Ordinal)));
+                _strings.Format("Queue_SavedMessage", name.Trim())));
         }
         catch (JellyfinException ex)
         {

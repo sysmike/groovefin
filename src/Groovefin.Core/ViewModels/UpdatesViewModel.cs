@@ -65,7 +65,7 @@ public sealed partial class UpdatesViewModel : ObservableObject, IDisposable
 
             if (_checker.Available is { } release)
             {
-                return _strings.GetString("Updates_Available").Replace("{0}", release.Version, StringComparison.Ordinal);
+                return _strings.Format("Updates_Available", release.Version);
             }
 
             return _strings.GetString(_failed ? "Updates_Failed" : _checker.HasChecked ? "Updates_UpToDate" : "Updates_NotChecked");

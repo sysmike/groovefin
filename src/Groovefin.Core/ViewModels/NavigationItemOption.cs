@@ -17,9 +17,9 @@ public sealed partial class NavigationItemOption : ObservableObject
     {
         Key = key;
         Name = name;
-        ShowName = strings.GetString("Navigation_ShowName").Replace("{0}", name, StringComparison.Ordinal);
-        MoveUpName = strings.GetString("Navigation_MoveUpName").Replace("{0}", name, StringComparison.Ordinal);
-        MoveDownName = strings.GetString("Navigation_MoveDownName").Replace("{0}", name, StringComparison.Ordinal);
+        ShowName = strings.Format("Navigation_ShowName", name);
+        MoveUpName = strings.Format("Navigation_MoveUpName", name);
+        MoveDownName = strings.Format("Navigation_MoveDownName", name);
         _move = move;
         _changed = changed;
         IsVisible = isVisible;

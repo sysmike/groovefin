@@ -168,7 +168,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
     {
         var confirmed = await _dialogs.ConfirmAsync(
             _strings.GetString("Servers_RemoveTitle"),
-            _strings.GetString("Servers_RemoveMessage").Replace("{0}", item.Name, StringComparison.Ordinal),
+            _strings.Format("Servers_RemoveMessage", item.Name),
             _strings.GetString("Servers_RemoveConfirm"),
             _strings.GetString("Dialog_Cancel"));
 
@@ -240,7 +240,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
     /// <summary>The connection is tried again; the retry runs on the HTTP layer's thread.</summary>
     private void OnAttempt(int attempt)
     {
-        var text = _strings.GetString("Servers_Retrying").Replace("{0}", attempt.ToString(System.Globalization.CultureInfo.CurrentCulture), StringComparison.Ordinal);
+        var text = _strings.Format("Servers_Retrying", attempt.ToString(System.Globalization.CultureInfo.CurrentCulture));
         _ = _dispatcher.EnqueueAsync(() =>
         {
             // A retry reported just before the connection ended changes nothing any more.
@@ -273,7 +273,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
         catch (ServerAlreadyAddedException ex)
         {
             FormError = ex.Existing is { } existing
-                ? _strings.GetString("Servers_AlreadyAdded").Replace("{0}", existing.Name, StringComparison.Ordinal)
+                ? _strings.Format("Servers_AlreadyAdded", existing.Name)
                 : _strings.GetString("Servers_AlreadyAdded");
         }
         catch (InvalidOperationException)
@@ -325,7 +325,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
                 || Uri.Compare(p.Address, server.Address, UriComponents.SchemeAndServer | UriComponents.Path, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0);
             if (!added)
             {
-                var addName = _strings.GetString("Servers_AddFound").Replace("{0}", server.Name, StringComparison.Ordinal);
+                var addName = _strings.Format("Servers_AddFound", server.Name);
                 Discovered.Add(new DiscoveredServerItem(server, addName));
             }
         }

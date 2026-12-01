@@ -115,14 +115,14 @@ public sealed class AddToPlaylist(
         if (duplicates.Count == tracks.Count)
         {
             var message = tracks.Count == 1
-                ? Format("Playlist_DuplicateOne", tracks[0].Name, target.Name)
-                : Format("Playlist_DuplicateAll", Count(tracks.Count), target.Name);
+                ? strings.Format("Playlist_DuplicateOne", tracks[0].Name, target.Name)
+                : strings.Format("Playlist_DuplicateAll", Count(tracks.Count), target.Name);
             return await dialogs.ConfirmAsync(title, message, strings.GetString("Playlist_AddAgain"), cancel) ? tracks : null;
         }
 
         var question = duplicates.Count == 1
-            ? Format("Playlist_DuplicateSomeOne", duplicates[0].Name, target.Name)
-            : Format("Playlist_DuplicateSome", Count(duplicates.Count), Count(tracks.Count), target.Name);
+            ? strings.Format("Playlist_DuplicateSomeOne", duplicates[0].Name, target.Name)
+            : strings.Format("Playlist_DuplicateSome", Count(duplicates.Count), Count(tracks.Count), target.Name);
         var choice = await dialogs.ChooseAsync(title, question, strings.GetString("Playlist_AddNewOnly"), strings.GetString("Playlist_AddAll"), cancel);
         return choice switch
         {
@@ -132,25 +132,11 @@ public sealed class AddToPlaylist(
         };
     }
 
-    /// <summary>The string <paramref name="key"/> with {0}, {1}, … replaced in order.</summary>
-    private string Format(string key, params string[] values)
-    {
-        var text = strings.GetString(key);
-        for (var i = 0; i < values.Length; i++)
-        {
-            text = text.Replace("{" + i.ToString(CultureInfo.InvariantCulture) + "}", values[i], StringComparison.Ordinal);
-        }
-
-        return text;
-    }
-
     private static string Count(int count) => count.ToString(CultureInfo.CurrentCulture);
 
     private void Added(string playlistName, int count) =>
         notifications.Show(new AppNotification(
             NotificationSeverity.Success,
             strings.GetString("Playlist_AddedTitle"),
-            strings.GetString(count == 1 ? "Playlist_AddedOne" : "Playlist_Added")
-                .Replace("{0}", count.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal)
-                .Replace("{1}", playlistName, StringComparison.Ordinal)));
+            strings.Format(count == 1 ? "Playlist_AddedOne" : "Playlist_Added", Count(count), playlistName)));
 }

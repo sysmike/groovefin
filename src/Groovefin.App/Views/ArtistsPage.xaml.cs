@@ -93,7 +93,7 @@ internal sealed partial class ArtistsPage : Page
         {
             case nameof(ArtistsViewModel.TotalCount):
                 CountText.Text = ViewModel.TotalCount > 0
-                    ? _strings.GetString("Artists_Count").Replace("{0}", ViewModel.TotalCount.ToString("N0", CultureInfo.CurrentCulture), StringComparison.Ordinal)
+                    ? _strings.Format("Artists_Count", ViewModel.TotalCount.ToString("N0", CultureInfo.CurrentCulture))
                     : string.Empty;
                 break;
             case nameof(ArtistsViewModel.ViewMode):

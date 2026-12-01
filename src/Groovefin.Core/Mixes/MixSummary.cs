@@ -44,7 +44,7 @@ public static class MixSummary
         }
 
         parts.Add(strings.GetString(MixEditorPresets.OrderKeys[(int)rules.Order]));
-        parts.Add(strings.GetString("Mix_Size").Replace("{0}", Number(rules.Size), StringComparison.Ordinal));
+        parts.Add(strings.Format("Mix_Size", Number(rules.Size)));
         return string.Join(" · ", parts);
     }
 

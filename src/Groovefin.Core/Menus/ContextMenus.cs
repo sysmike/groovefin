@@ -165,7 +165,7 @@ public sealed class ContextMenus(
     private IEnumerable<MenuAction> GoToArtists(IReadOnlyList<ArtistRef> artists) =>
         artists.Select(artist => Action(
             MenuActionKind.GoToArtist,
-            strings.GetString("Menu_GoToArtist").Replace("{0}", artist.Name, StringComparison.Ordinal),
+            strings.Format("Menu_GoToArtist", artist.Name),
             () => navigation.NavigateTo(PageKeys.Artist, artist.Id)));
 
     private MenuAction Mix(string itemId) =>

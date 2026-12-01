@@ -44,7 +44,7 @@ public sealed partial class AlbumPreviewViewModel(
     public string ArtistText => Album?.AlbumArtist ?? string.Empty;
 
     /// <summary>Gets the play button's accessible name, e.g. "Play Discovery".</summary>
-    public string PlayName => strings.GetString("Cover_Play").Replace("{0}", Title, StringComparison.Ordinal);
+    public string PlayName => strings.Format("Cover_Play", Title);
 
     public async Task LoadAsync(Album album, CancellationToken cancellationToken = default)
     {
@@ -104,7 +104,7 @@ public sealed partial class AlbumPreviewViewModel(
             .ToList();
         var multiDisc = groups.Count > 1;
         return [.. groups.Select(g => new DiscGroup(
-            multiDisc ? strings.GetString("Album_Disc").Replace("{0}", g.Key.ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal) : string.Empty,
+            multiDisc ? strings.Format("Album_Disc", g.Key.ToString(CultureInfo.CurrentCulture)) : string.Empty,
             [.. g]))];
     }
 }

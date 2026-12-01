@@ -36,12 +36,9 @@ public sealed partial class ErrorReporter(
             LogUnexpected(exception, operationKey);
         }
 
-        var message = strings.GetString(messageKey);
-        if (exception is JellyfinException { StatusCode: { } status })
-        {
-            // Not string.Format: a translation with stray braces must not make error reporting throw.
-            message = message.Replace("{0}", ((int)status).ToString(CultureInfo.CurrentCulture), StringComparison.Ordinal);
-        }
+        var message = exception is JellyfinException { StatusCode: { } status }
+            ? strings.Format(messageKey, ((int)status).ToString(CultureInfo.CurrentCulture))
+            : strings.GetString(messageKey);
 
         notifications.Show(new AppNotification(NotificationSeverity.Error, strings.GetString(operationKey), message));
     }
