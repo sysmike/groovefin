@@ -91,8 +91,8 @@ attestations).
 | Job | Runner | What it does |
 |---|---|---|
 | `test` | Ubuntu | Builds `Groovefin.CrossPlatform.slnf` and runs its unit tests, as `test-core` does in CI. The builds wait for it, so a tag on a commit whose tests fail releases nothing (#437). |
-| `build (x64)`, `build (ARM64)` | Windows | Builds the MSIX and the unpackaged, self-contained app for the platform, the same way as CI. Zips the unpackaged app and signs the MSIX (if the certificate is set). Artifact `release-<platform>`. |
-| `bundle` | Windows | Combines both MSIX into one `.msixbundle` with `makeappx` and signs it. Artifact `release-bundle`. |
+| `build (x64)`, `build (ARM64)` | Windows | Builds the MSIX and the unpackaged, self-contained app for the platform, the same way as CI. Zips the unpackaged app and signs the MSIX (if the certificate is set). Artifact `release-<platform>`. For a final release and a dry run it also builds the MSIX for the Microsoft Store (`-p:GroovefinStore=true`, unsigned, with the identity from the `STORE_*` variables; a dry run as `0.0.0`). Artifact `store-msix-<platform>`. |
+| `bundle` | Windows | Combines both MSIX into one `.msixbundle` with `.github/scripts/New-Bundle.ps1` (`makeappx`) and signs it. Artifact `release-bundle`. Bundles the Store packages the same way, unsigned, into `Groovefin_<version>_Store.msixbundle`: artifact `store-bundle`, kept for 30 days, to upload in Partner Center ([store.md](store.md)). It is not part of the GitHub release. |
 | `publish` | Ubuntu | Writes `SHA256SUMS.txt`, creates build provenance attestations for every package, and (tag only) runs `gh release create --generate-notes`. A tag with a pre-release part (`-beta.1`) becomes a pre-release. |
 
 Release files for `v1.2.0`:
@@ -186,7 +186,8 @@ reference in `Directory.Packages.props`, tag prefix `v`).
   Store keeps the fourth part for itself. That build fails for a pre-release, whose version would be the
   same as its final release's; Store users get final releases only. The Store signs the package as its
   own publisher, so Windows takes it for another app than the one from GitHub: the two never upgrade
-  each other, and their versions need not line up.
+  each other, and their versions need not line up. The Release workflow builds it for final releases;
+  see [store.md](store.md).
 - MinVer needs the full history. Every CI checkout uses `fetch-depth: 0`. In a shallow clone the
   version falls back to `0.0.0-alpha.0`.
 
@@ -199,6 +200,7 @@ To release, push a tag: `git tag v0.1.0 && git push origin v0.1.0` (see [`releas
 | `WINDOWS_RUNNER` | Repository variable (optional) | Windows jobs | Runner label override. Default `windows-2025`. |
 | `SIGNING_CERT_PFX_BASE64` | Repository secret | `release.yml` | Base64-encoded PFX for MSIX signing. |
 | `SIGNING_CERT_PASSWORD` | Repository secret | `release.yml` | Password of the PFX. |
+| `STORE_IDENTITY_NAME`, `STORE_PUBLISHER`, `STORE_PUBLISHER_DISPLAY_NAME` | Repository variables | `release.yml` | The Store package's identity from Partner Center's Product identity page ([store.md](store.md)). Without them the Store package keeps the manifest's identity, with a warning, and Partner Center refuses it. |
 
 The Jellyfin test variables (`JELLYFIN_TEST_URL`, `JELLYFIN_TEST_USER`, `JELLYFIN_TEST_PASSWORD`) are
 for local integration testing only. They are never used in CI.

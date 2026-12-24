@@ -41,6 +41,10 @@
   <!--
     Stamps that version into the MSIX manifest. The source Package.appxmanifest is not modified; a
     stamped copy in obj/ replaces it as the AppxManifest item.
+
+    A Store package also gets the identity that Partner Center reserved for the app (#67), from
+    GroovefinStoreIdentityName, GroovefinStorePublisher and GroovefinStorePublisherDisplayName. Without them it
+    keeps the manifest's own identity: such a package builds, but the Store refuses it.
   -->
   <Target Name="GroovefinStampAppxManifestVersion"
           BeforeTargets="_ValidatePresenceOfAppxManifestItems"
@@ -55,6 +59,21 @@
              Query="/m:Package/m:Identity/@Version"
              Value="$(GroovefinAppxPackageVersion)"
              Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
+    <XmlPoke Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStoreIdentityName)' != ''"
+             XmlInputPath="$(_GroovefinAppxManifest)"
+             Query="/m:Package/m:Identity/@Name"
+             Value="$(GroovefinStoreIdentityName)"
+             Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
+    <XmlPoke Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStorePublisher)' != ''"
+             XmlInputPath="$(_GroovefinAppxManifest)"
+             Query="/m:Package/m:Identity/@Publisher"
+             Value="$(GroovefinStorePublisher)"
+             Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
+    <XmlPoke Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStorePublisherDisplayName)' != ''"
+             XmlInputPath="$(_GroovefinAppxManifest)"
+             Query="/m:Package/m:Properties/m:PublisherDisplayName"
+             Value="$(GroovefinStorePublisherDisplayName)"
+             Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
 
     <ItemGroup>
       <AppxManifest Remove="@(AppxManifest)" />
@@ -62,5 +81,6 @@
     </ItemGroup>
 
     <Message Importance="high" Text="Groovefin: MSIX version $(GroovefinAppxPackageVersion) (MinVer $(MinVerVersion))" />
+    <Message Condition="'$(GroovefinStore)' == 'true'" Importance="high" Text="Groovefin: Store package as $(GroovefinStoreIdentityName) ($(GroovefinStorePublisher))" />
   </Target>
 </Project>

@@ -11,8 +11,16 @@ internal static class AppPaths
 {
     private static readonly Lazy<bool> PackagedState = new(DetectPackaged);
 
+    private static readonly Lazy<bool> StoreState = new(() => IsPackaged && Package.Current.SignatureKind == PackageSignatureKind.Store);
+
     /// <summary>Gets a value indicating whether the app runs with package identity.</summary>
     public static bool IsPackaged => PackagedState.Value;
+
+    /// <summary>
+    /// Gets a value indicating whether the Microsoft Store installed the app (#67): the Store signed the package, and
+    /// it also updates it.
+    /// </summary>
+    public static bool IsFromStore => StoreState.Value;
 
     /// <summary>
     /// Gets the root folder for settings, caches and logs:

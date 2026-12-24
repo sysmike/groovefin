@@ -1,3 +1,4 @@
+using Groovefin.App.Hosting;
 using Groovefin.Core.Services;
 using Groovefin.Core.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,6 +49,9 @@ internal sealed partial class SettingsPage : Page
 
     /// <summary>Gets the update cards in About (#432).</summary>
     public UpdatesViewModel Updates { get; }
+
+    /// <summary>Gets a value indicating whether About shows the update cards: not in a copy from the Store, which updates it (#67).</summary>
+    public bool ShowsUpdates { get; } = !AppPaths.IsFromStore;
 
     /// <summary>Gets the listening history's card: clears the plays kept for On repeat and the statistics (#382).</summary>
     public ListeningHistoryViewModel History { get; }

@@ -182,8 +182,10 @@ internal static class AppHost
         builder.Services.AddSingleton<TaskbarSync>();
 
         // The check for a newer release (#432): GitHub's public API, without a token. On by default; a switch in
-        // Settings > About turns the daily check off.
-        builder.Services.AddSingleton<IReleaseSource>(sp => new GitHubReleaseSource(sp.GetRequiredService<AppVersion>()));
+        // Settings > About turns the daily check off. The Store updates its own copy (#67): that one never asks.
+        builder.Services.AddSingleton<IReleaseSource>(sp => AppPaths.IsFromStore
+            ? new StoreReleaseSource()
+            : new GitHubReleaseSource(sp.GetRequiredService<AppVersion>()));
         builder.Services.AddSingleton<UpdateChecker>();
 
         // Discord status over the local pipe (no key, no network); off until the user turns it on.
