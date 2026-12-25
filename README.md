@@ -30,14 +30,15 @@ A native looking Jellyfin music player for Windows 11
 - Keyboard shortcuts
 - Notification icon
 - A privacy mode that stops reporting what you play
-- A notice when a newer release is out (a daily check with GitHub that you can turn off in Settings → About)
+- A notice when a newer release is out (the copy from GitHub: a daily check with GitHub that you can turn off in Settings → About)
 
 ## Install
 
 You need Windows 11 (21H2 or later) and a [Jellyfin](https://jellyfin.org) server. Lyrics need
 Jellyfin 10.9 or later.
 
-Download the latest release from the [Releases page](https://github.com/sysmike/groovefin/releases):
+Download the latest release from the [Releases page](https://github.com/sysmike/groovefin/releases).
+Groovefin is coming to the Microsoft Store, which signs and updates it.
 
 <details>
 <summary>Unsigned releases and checking a download</summary>
@@ -77,6 +78,8 @@ Linux and macOS (`dotnet test --solution Groovefin.CrossPlatform.slnf`).
 - [Architecture](docs/architecture.md): projects, layers and conventions.
 - [Contributing](docs/contributing.md): issues, branches, commits and the definition of done.
 - [CI/CD](docs/ci.md): workflows, releases and signing.
+- [Microsoft Store](docs/store.md): the Store package and how to submit it.
+- [Privacy policy](PRIVACY.md): what Groovefin sends and keeps.
 
 ## License
 
