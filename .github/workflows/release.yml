@@ -312,7 +312,8 @@ jobs:
           name: store-bundle
           path: store/
           if-no-files-found: error
-          retention-days: 30
+          # A dry run's bundle has version 0.0.0.0 and can't be submitted, so it needn't outlive the others.
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
   publish:
     name: publish
