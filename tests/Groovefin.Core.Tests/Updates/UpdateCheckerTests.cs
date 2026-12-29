@@ -34,8 +34,8 @@ public sealed class UpdateCheckerTests : IDisposable
 
     public void Dispose() => _sut.Dispose();
 
-    private UpdateChecker Create(string installed) => new(
-        _source,
+    private UpdateChecker Create(string installed, IReleaseSource? source = null) => new(
+        source ?? _source,
         new AppVersion(installed, null),
         _settings,
         _network,
@@ -178,5 +178,16 @@ public sealed class UpdateCheckerTests : IDisposable
 
         _settings.Current.Updates.CheckAutomatically.Should().BeFalse();
         viewModel.CheckAutomatically.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_copy_from_the_Store_is_never_told_about_a_GitHub_release()
+    {
+        using var sut = Create("0.9.0", new StoreReleaseSource());
+
+        (await sut.CheckAsync(cancellationToken: Ct)).Should().Be(UpdateCheckResult.UpToDate);
+
+        sut.Available.Should().BeNull();
+        _notifications.DidNotReceiveWithAnyArgs().Show(default!);
     }
 }
