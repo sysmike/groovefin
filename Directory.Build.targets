@@ -82,6 +82,6 @@
     </ItemGroup>
 
     <Message Importance="high" Text="Groovefin: MSIX version $(GroovefinAppxPackageVersion) (MinVer $(MinVerVersion))" />
-    <Message Condition="'$(GroovefinStore)' == 'true'" Importance="high" Text="Groovefin: Store package as $(GroovefinStoreIdentityName) ($(GroovefinStorePublisher))" />
+    <Message Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStoreIdentityName)' != ''" Importance="high" Text="Groovefin: Store package as $(GroovefinStoreIdentityName) ($(GroovefinStorePublisher))" />
   </Target>
 </Project>
