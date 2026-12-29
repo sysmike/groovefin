@@ -172,20 +172,20 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'out'
-          # The package folder also holds the Windows App Runtime packages it depends on (Dependencies\).
-          $all = Get-ChildItem (Join-Path $out 'msix') -Recurse -Filter *.msix
-          $all | ForEach-Object { Write-Output $_.FullName }
-          $msix = @($all | Where-Object { $_.FullName -notmatch '\\Dependencies\\' })
-          if ($msix.Count -ne 1) { throw "Expected one app MSIX, found $($msix.Count)." }
-          New-Item -ItemType Directory dist | Out-Null
-          Copy-Item $msix[0].FullName "dist/Groovefin_${env:VERSION}_${env:PLATFORM}.msix"
+          # A package folder also holds the Windows App Runtime packages the app depends on (Dependencies\).
+          function Copy-AppPackage([string] $From, [string] $To) {
+            $all = Get-ChildItem (Join-Path $out $From) -Recurse -Filter *.msix
+            $all | ForEach-Object { Write-Output $_.FullName }
+            $msix = @($all | Where-Object { $_.FullName -notmatch '\\Dependencies\\' })
+            if ($msix.Count -ne 1) { throw "Expected one app MSIX in $From, found $($msix.Count)." }
+            New-Item -ItemType Directory (Split-Path $To) -Force | Out-Null
+            Copy-Item $msix[0].FullName $To
+          }
+          Copy-AppPackage msix "dist/Groovefin_${env:VERSION}_${env:PLATFORM}.msix"
           Compress-Archive -Path (Join-Path $out 'unpackaged\*') -DestinationPath "dist/Groovefin_${env:VERSION}_${env:PLATFORM}_unpackaged.zip"
           Get-ChildItem dist | Format-Table Name, Length
           if ($env:STORE_PACKAGE -eq 'true') {
-            $store = @(Get-ChildItem (Join-Path $out 'store') -Recurse -Filter *.msix | Where-Object { $_.FullName -notmatch '\\Dependencies\\' })
-            if ($store.Count -ne 1) { throw "Expected one Store MSIX, found $($store.Count)." }
-            New-Item -ItemType Directory store | Out-Null
-            Copy-Item $store[0].FullName "store/Groovefin_${env:VERSION}_${env:PLATFORM}_Store.msix"
+            Copy-AppPackage store "store/Groovefin_${env:VERSION}_${env:PLATFORM}_Store.msix"
           }
 
       - name: Import signing certificate
@@ -312,7 +312,8 @@ jobs:
           name: store-bundle
           path: store/
           if-no-files-found: error
-          retention-days: 30
+          # A dry run's bundle has version 0.0.0.0 and can't be submitted, so it needn't outlive the others.
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
   publish:
     name: publish

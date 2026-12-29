@@ -52,28 +52,29 @@
           Condition="'@(AppxManifest)' != '' and '$(MinVerSkip)' != 'true'">
     <PropertyGroup>
       <_GroovefinAppxManifest>$(IntermediateOutputPath)Package.versioned.appxmanifest</_GroovefinAppxManifest>
+      <_GroovefinAppxNamespaces>&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;</_GroovefinAppxNamespaces>
     </PropertyGroup>
 
     <Copy SourceFiles="@(AppxManifest)" DestinationFiles="$(_GroovefinAppxManifest)" SkipUnchangedFiles="false" />
     <XmlPoke XmlInputPath="$(_GroovefinAppxManifest)"
              Query="/m:Package/m:Identity/@Version"
              Value="$(GroovefinAppxPackageVersion)"
-             Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
+             Namespaces="$(_GroovefinAppxNamespaces)" />
     <XmlPoke Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStoreIdentityName)' != ''"
              XmlInputPath="$(_GroovefinAppxManifest)"
              Query="/m:Package/m:Identity/@Name"
              Value="$(GroovefinStoreIdentityName)"
-             Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
+             Namespaces="$(_GroovefinAppxNamespaces)" />
     <XmlPoke Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStorePublisher)' != ''"
              XmlInputPath="$(_GroovefinAppxManifest)"
              Query="/m:Package/m:Identity/@Publisher"
              Value="$(GroovefinStorePublisher)"
-             Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
+             Namespaces="$(_GroovefinAppxNamespaces)" />
     <XmlPoke Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStorePublisherDisplayName)' != ''"
              XmlInputPath="$(_GroovefinAppxManifest)"
              Query="/m:Package/m:Properties/m:PublisherDisplayName"
              Value="$(GroovefinStorePublisherDisplayName)"
-             Namespaces="&lt;Namespace Prefix='m' Uri='http://schemas.microsoft.com/appx/manifest/foundation/windows10' /&gt;" />
+             Namespaces="$(_GroovefinAppxNamespaces)" />
 
     <ItemGroup>
       <AppxManifest Remove="@(AppxManifest)" />
@@ -81,6 +82,6 @@
     </ItemGroup>
 
     <Message Importance="high" Text="Groovefin: MSIX version $(GroovefinAppxPackageVersion) (MinVer $(MinVerVersion))" />
-    <Message Condition="'$(GroovefinStore)' == 'true'" Importance="high" Text="Groovefin: Store package as $(GroovefinStoreIdentityName) ($(GroovefinStorePublisher))" />
+    <Message Condition="'$(GroovefinStore)' == 'true' and '$(GroovefinStoreIdentityName)' != ''" Importance="high" Text="Groovefin: Store package as $(GroovefinStoreIdentityName) ($(GroovefinStorePublisher))" />
   </Target>
 </Project>
