@@ -36,9 +36,9 @@ internal sealed class PlayerThread : IDisposable
             _work.Add(action);
             return true;
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
         {
-            // Completed: a late event of a player that is closing.
+            // Completed, or disposed after that: a late event of a player that is closing.
             return false;
         }
     }

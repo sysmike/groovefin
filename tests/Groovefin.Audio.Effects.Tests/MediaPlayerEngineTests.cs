@@ -173,6 +173,16 @@ public sealed class MediaPlayerEngineTests : IDisposable
     }
 
     [Fact]
+    public void Work_that_arrives_after_disposal_is_dropped()
+    {
+        // A late event of a closing player can still queue work (the equalizer's retry, a device change).
+        On(_sut.Dispose);
+
+        _sut.PlayerThread.Post(() => { }).Should().BeFalse();
+        _sut.PlayerThread.RunAsync(() => { }).IsCanceled.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Calls_return_while_the_player_thread_is_busy()
     {
         // #483: the UI thread only queues work for MediaPlayer, it never waits for it.
