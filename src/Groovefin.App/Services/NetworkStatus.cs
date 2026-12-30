@@ -9,46 +9,65 @@ namespace Groovefin.App.Services;
 /// on the home network can be reached without the internet. When Windows cannot tell, the PC counts as online
 /// and not metered: a failed request then says more.
 /// </summary>
+/// <remarks>
+/// The profiles are read on a thread-pool thread, at start and whenever Windows reports a change, and the
+/// properties return the last reading. Read on the UI thread, they are a cross-apartment call whose wait can
+/// take a message posted to the window off the queue without dispatching it, such as a close request (#483).
+/// Until the first reading the PC counts as online and not metered.
+/// </remarks>
 internal sealed class NetworkStatus : INetworkStatus, IDisposable
 {
-    public NetworkStatus() => NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged;
+    private volatile Reading _reading = new(IsOnline: true, IsMetered: false);
+
+    public NetworkStatus()
+    {
+        NetworkInformation.NetworkStatusChanged += OnNetworkStatusChanged;
+        _ = Task.Run(Refresh);
+    }
 
     public event EventHandler? Changed;
 
-    public bool IsOnline
-    {
-        get
-        {
-            try
-            {
-                return NetworkInformation.GetInternetConnectionProfile() is { } profile
-                    ? profile.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.None
-                    : NetworkInformation.GetConnectionProfiles().Any(p => p.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.None);
-            }
-            catch (Exception ex) when (ex is COMException or UnauthorizedAccessException)
-            {
-                return true;
-            }
-        }
-    }
+    public bool IsOnline => _reading.IsOnline;
 
-    public bool IsMetered
-    {
-        get
-        {
-            try
-            {
-                return NetworkInformation.GetInternetConnectionProfile()?.GetConnectionCost() is { } cost
-                    && (cost.NetworkCostType is NetworkCostType.Fixed or NetworkCostType.Variable || cost.Roaming || cost.OverDataLimit);
-            }
-            catch (Exception ex) when (ex is COMException or UnauthorizedAccessException)
-            {
-                return false;
-            }
-        }
-    }
+    public bool IsMetered => _reading.IsMetered;
 
     public void Dispose() => NetworkInformation.NetworkStatusChanged -= OnNetworkStatusChanged;
 
-    private void OnNetworkStatusChanged(object sender) => Changed?.Invoke(this, EventArgs.Empty);
+    // Raised on a thread-pool thread.
+    private void OnNetworkStatusChanged(object sender) => Refresh();
+
+    private void Refresh()
+    {
+        _reading = new Reading(ReadOnline(), ReadMetered());
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static bool ReadOnline()
+    {
+        try
+        {
+            return NetworkInformation.GetInternetConnectionProfile() is { } profile
+                ? profile.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.None
+                : NetworkInformation.GetConnectionProfiles().Any(p => p.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.None);
+        }
+        catch (Exception ex) when (ex is COMException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
+    private static bool ReadMetered()
+    {
+        try
+        {
+            return NetworkInformation.GetInternetConnectionProfile()?.GetConnectionCost() is { } cost
+                && (cost.NetworkCostType is NetworkCostType.Fixed or NetworkCostType.Variable || cost.Roaming || cost.OverDataLimit);
+        }
+        catch (Exception ex) when (ex is COMException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private sealed record Reading(bool IsOnline, bool IsMetered);
 }
