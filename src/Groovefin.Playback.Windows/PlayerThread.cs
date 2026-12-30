@@ -15,6 +15,7 @@ internal sealed class PlayerThread : IDisposable
     private readonly Thread _thread;
     private readonly Action<Exception> _failed;
 
+    /// <summary>Starts the thread, which runs what is queued until <see cref="Complete"/>.</summary>
     /// <param name="failed">Told about an exception that work threw; the thread goes on with the next.</param>
     public PlayerThread(Action<Exception> failed)
     {
@@ -45,25 +46,9 @@ internal sealed class PlayerThread : IDisposable
     /// <summary>Queues <paramref name="action"/>; the task ends when it has run, with what it threw.</summary>
     public Task RunAsync(Action action)
     {
-        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var posted = Post(() =>
-        {
-            try
-            {
-                action();
-                done.SetResult();
-            }
-            catch (Exception ex)
-            {
-                done.SetException(ex);
-            }
-        });
-        if (!posted)
-        {
-            done.SetCanceled();
-        }
-
-        return done.Task;
+        // The task keeps what the action throws. Its continuations never run on this thread.
+        var work = new Task(action, TaskCreationOptions.RunContinuationsAsynchronously);
+        return Post(work.RunSynchronously) ? work : Task.FromCanceled(new CancellationToken(canceled: true));
     }
 
     /// <summary>
