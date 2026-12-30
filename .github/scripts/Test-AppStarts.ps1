@@ -2029,6 +2029,17 @@ try {
     $offlineAlbums = @(Get-AlbumTiles)
     if ((Get-RequestCount $albumRequests) -ne $before) { Stop-Test 'Work offline' 'Working offline, the Albums page still asked the server for albums.' }
     if ($offlineAlbums.Count -ne 1 -or $offlineAlbums[0] -notlike 'Album 1*') { Stop-Test 'Work offline' "Working offline, the Albums page shows '$($offlineAlbums -join "', '")', not the downloaded Album 1 alone." }
+    # The notice that stays while working offline sits above the page and pushes it down; it must not cover the
+    # page's heading and the controls beside it (#489).
+    $notifications = Get-Bounds (Find-ById 'NotificationArea')
+    if ($notifications.Height -lt 20) { Stop-Test 'Work offline' 'Working offline, no notice says so.' }
+    $headingCondition = [System.Windows.Automation.AndCondition]::new(
+        [System.Windows.Automation.PropertyCondition]::new($automation::NameProperty, 'Albums'),
+        [System.Windows.Automation.PropertyCondition]::new($automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text))
+    $heading = (Find-ById 'MainContent').FindFirst($scope::Descendants, $headingCondition)
+    if (-not $heading) { Stop-Test 'Work offline' 'The Albums page has no heading.' }
+    $headingBounds = Get-Bounds $heading
+    if ($headingBounds.Top -lt $notifications.Bottom) { Stop-Test 'Work offline' "The notifications (to y = $($notifications.Bottom)) cover the Albums heading (from y = $($headingBounds.Top))." }
     Save-Screenshot 'work-offline'
     $workOffline.Toggle()
     Select-Navigation 'Home'
