@@ -211,6 +211,7 @@
                     MaxWidth="{StaticResource PageContentMaxWidth}"
                     Margin="36,12,36,0"
                     VerticalAlignment="Top"
+                    AutomationProperties.AutomationId="NotificationArea"
                     IsTabStop="False"
                     ItemsSource="{x:Bind ViewModel.Notifications}">
                     <ItemsControl.ItemTemplate>
