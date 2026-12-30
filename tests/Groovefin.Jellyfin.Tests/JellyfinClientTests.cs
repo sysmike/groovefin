@@ -64,9 +64,10 @@ public sealed class JellyfinClientTests : IDisposable
     [Fact]
     public async Task GetServerInfo_unreachable_server_becomes_JellyfinException_without_status()
     {
-        var unusedPort = GetUnusedPort();
+        using var refusing = BindWithoutListening();
+        var port = ((IPEndPoint)refusing.LocalEndPoint!).Port;
 
-        var act = () => _host.Client.GetServerInfoAsync(new Uri($"http://127.0.0.1:{unusedPort}"), TestContext.Current.CancellationToken);
+        var act = () => _host.Client.GetServerInfoAsync(new Uri($"http://127.0.0.1:{port}"), TestContext.Current.CancellationToken);
 
         (await act.Should().ThrowAsync<JellyfinException>()).Which.StatusCode.Should().BeNull();
     }
@@ -95,10 +96,14 @@ public sealed class JellyfinClientTests : IDisposable
         connection.ToString().Should().NotContain(JellyfinTestHost.Token);
     }
 
-    private static int GetUnusedPort()
+    /// <summary>
+    /// A loopback port that refuses connections: bound but not listening. A port only found free and released
+    /// could be taken meanwhile by another test's WireMock server, which then answers 404.
+    /// </summary>
+    private static Socket BindWithoutListening()
     {
-        using var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        return ((IPEndPoint)listener.LocalEndpoint).Port;
+        var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        socket.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+        return socket;
     }
 }
