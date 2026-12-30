@@ -34,6 +34,8 @@ public sealed class GitHubReleaseSource : IReleaseSource, IDisposable
         _version = version;
     }
 
+    public bool IsSupported => true;
+
     public void Dispose()
     {
         if (_ownsHttp)
