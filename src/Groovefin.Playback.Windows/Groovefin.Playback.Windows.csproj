@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Groovefin.Core\Groovefin.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Groovefin.Audio.Effects.Tests" />
+  </ItemGroup>
+
 </Project>

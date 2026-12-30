@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using Groovefin.Core.Models;
 using Groovefin.Core.Playback;
 using Groovefin.Playback.Windows;
@@ -169,6 +170,65 @@ public sealed class MediaPlayerEngineTests : IDisposable
         var again = () => On(_sut.Dispose);
 
         again.Should().NotThrow();
+    }
+
+    [Fact]
+    public async Task Calls_return_while_the_player_thread_is_busy()
+    {
+        // #483: the UI thread only queues work for MediaPlayer, it never waits for it.
+        using var release = new ManualResetEventSlim();
+        _sut.PlayerThread.Post(() => release.Wait(Patience));
+        var started = Stopwatch.StartNew();
+
+        On(() =>
+        {
+            _sut.Load(Tone("a"), autoPlay: false);
+            _sut.SetNext(Tone("b"));
+            _sut.Seek(TimeSpan.FromSeconds(1));
+            _sut.Volume = 0.5;
+            _sut.IsMuted = true;
+            _sut.Play();
+            _sut.Pause();
+            _sut.Use(null);
+        });
+
+        started.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2), "nothing waited for the blocked player thread");
+        release.Set();
+        await _sut.PlayerThread.RunAsync(() => { }).WaitAsync(Patience, Ct);
+        _failures.Should().OnlyContain(f => IsNoAudioOutput(f), "without a sound card playing may fail at the audio output, nothing else");
+    }
+
+    [Fact]
+    public async Task A_source_that_cannot_be_loaded_fails_instead_of_throwing()
+    {
+        var source = new PlaybackSource("relative", new Uri("not/a/stream.wav", UriKind.Relative), new Track { Id = "relative", Name = "Relative" });
+
+        var load = () => On(() => _sut.Load(source));
+
+        load.Should().NotThrow("the load runs on the player thread, where its error becomes a failure");
+        await UntilAsync(() => !_failures.IsEmpty);
+        _failures.Should().NotBeEmpty();
+        _failures.Should().OnlyContain(f => f.Source == source);
+    }
+
+    [Fact]
+    public async Task The_media_controls_are_driven_from_the_player_thread()
+    {
+        using var controls = new SystemMediaControls(_sut, NullLogger<SystemMediaControls>.Instance);
+        using var release = new ManualResetEventSlim();
+        _sut.PlayerThread.Post(() => release.Wait(Patience));
+
+        Task display = Task.CompletedTask;
+        On(() =>
+        {
+            controls.SetStatus(PlaybackState.Playing);
+            controls.SetTimeline(TimeSpan.FromSeconds(1), ToneLength);
+            display = controls.SetDisplayAsync(new MediaControlsDisplay("Tone", "Groovefin", "Tests", ArtworkPath: null));
+        });
+
+        display.IsCompleted.Should().BeFalse("the display is updated on the blocked player thread");
+        release.Set();
+        await display.WaitAsync(Patience, Ct);
     }
 
     private static bool IsNoAudioOutput(PlaybackFailedEventArgs failure) =>
