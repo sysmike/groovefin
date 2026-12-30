@@ -205,6 +205,12 @@ Media Foundation creates them with `RoActivateInstance`. So the equalizer runs a
 - All I/O is `async` and takes a `CancellationToken`. Nothing blocks the UI thread.
 - ViewModel properties are changed on the UI thread. Background work (engine events, network
   callbacks) uses `IDispatcher.EnqueueAsync`.
+- No synchronous WinRT call into another apartment on the UI thread (#483). While the UI thread
+  waits in COM for one, the wait can take a message posted to the window off the queue without
+  dispatching it, such as a close request. `MediaPlayerEngine` and `SystemMediaControls` run every
+  MediaPlayer and media controls call on their own `PlayerThread` (an MTA thread with an ordered
+  queue) and only queue work from the UI thread; `NetworkStatus` reads Windows' connection
+  profiles on the thread pool and keeps the last reading.
 - Page ViewModels cancel their outstanding loads when the user navigates away. Cached pages
   (`NavigationCacheMode`, e.g. Albums) are the exception: they keep their ViewModel, list and scroll
   position for the next visit.

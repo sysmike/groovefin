@@ -2599,13 +2599,6 @@ try {
     if ($windowPattern.Current.WindowVisualState -eq [System.Windows.Automation.WindowVisualState]::Minimized) { Stop-Test 'Start minimized' 'A second start left the window minimized.' }
     $windowPattern.Close()
     Start-Sleep -Seconds 3
-    # A close request that arrives while the UI thread waits in a synchronous WinRT call can be lost (#483), and
-    # the restored session's track fails to play about now. Close once more if the window is still there.
-    if (-not $process.HasExited -and (Get-AppWindow)) {
-        Write-Output '::warning title=Close request lost::The window was still shown 3 s after closing it, so the test closed it again (#483).'
-        $windowPattern.Close()
-        Start-Sleep -Seconds 3
-    }
     if ($process.HasExited) { Stop-Test 'Keep playing' "With the icon and Keep playing on, closing the window quit Groovefin (code $($process.ExitCode))." }
     if (Get-AppWindow) { Stop-Test 'Keep playing' 'With the icon and Keep playing on, closing the window left it shown.' }
     Test-Running 'after the window was closed to the notification area'
