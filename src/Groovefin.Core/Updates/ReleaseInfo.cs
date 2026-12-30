@@ -8,6 +8,12 @@ public sealed record ReleaseInfo(string Version, Uri Page);
 /// <summary>Tells which release is the newest.</summary>
 public interface IReleaseSource
 {
+    /// <summary>
+    /// Gets a value indicating whether this copy of Groovefin checks for releases at all. A copy from the Store
+    /// (#67) does not: the Store updates it.
+    /// </summary>
+    bool IsSupported { get; }
+
     /// <summary>Gets the newest final release (no pre-release, no draft), or <see langword="null"/> when there is none yet.</summary>
     /// <exception cref="HttpRequestException">The source could not be reached, or refused.</exception>
     /// <exception cref="IOException">The answer broke off.</exception>

@@ -9,7 +9,7 @@ namespace Groovefin.Core.Updates;
 /// <summary>How a check for a newer release ended.</summary>
 public enum UpdateCheckResult
 {
-    /// <summary>Not checked: the automatic check is off, or there is no network.</summary>
+    /// <summary>Not checked: the automatic check is off, there is no network, or this copy doesn't check (the Store's).</summary>
     Skipped,
 
     UpToDate,
@@ -26,7 +26,8 @@ public enum UpdateCheckResult
 /// .NET runtime or a fix by itself. Asks the <see cref="IReleaseSource"/> <see cref="FirstCheckDelay"/> after
 /// start-up and every <see cref="CheckInterval"/>, while <see cref="UpdateSettings.CheckAutomatically"/> is on and
 /// there is a network; and whenever the user asks in Settings → About. A newer release shows one notification per
-/// version and stays in <see cref="Available"/> for the settings page. A check that fails is only logged.
+/// version and stays in <see cref="Available"/> for the settings page. A check that fails is only logged. Where the
+/// source doesn't support checking (<see cref="IsSupported"/>, a copy from the Store), nothing ever asks.
 /// </summary>
 public sealed partial class UpdateChecker : IDisposable
 {
@@ -42,7 +43,7 @@ public sealed partial class UpdateChecker : IDisposable
     private readonly IStringResources _strings;
     private readonly IDispatcher _dispatcher;
     private readonly ILogger<UpdateChecker> _logger;
-    private readonly ITimer _timer;
+    private readonly ITimer? _timer;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly CancellationTokenSource _disposing = new();
     private ReleaseInfo? _available;
@@ -59,6 +60,7 @@ public sealed partial class UpdateChecker : IDisposable
         TimeProvider time,
         ILogger<UpdateChecker> logger)
     {
+        ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(time);
         _source = source;
         _version = version;
@@ -68,11 +70,18 @@ public sealed partial class UpdateChecker : IDisposable
         _strings = strings;
         _dispatcher = dispatcher;
         _logger = logger;
-        _timer = time.CreateTimer(_ => _ = CheckAsync(manual: false), null, FirstCheckDelay, CheckInterval);
+        IsSupported = source.IsSupported;
+        if (IsSupported)
+        {
+            _timer = time.CreateTimer(_ => _ = CheckAsync(manual: false), null, FirstCheckDelay, CheckInterval);
+        }
     }
 
     /// <summary>Raised on any thread after a check changed <see cref="Available"/> or <see cref="HasChecked"/>.</summary>
     public event EventHandler? Changed;
+
+    /// <summary>Gets a value indicating whether this copy checks for releases: not one from the Store (#67).</summary>
+    public bool IsSupported { get; }
 
     /// <summary>Gets the newer release the last check found, or <see langword="null"/>.</summary>
     public ReleaseInfo? Available => Volatile.Read(ref _available);
@@ -82,11 +91,11 @@ public sealed partial class UpdateChecker : IDisposable
 
     /// <summary>
     /// Asks for the newest release. The check of the timer (<paramref name="manual"/> off) is skipped while the
-    /// setting is off or there is no network; the user's own check always asks.
+    /// setting is off or there is no network; the user's own check always asks, unless this copy doesn't check.
     /// </summary>
     public async Task<UpdateCheckResult> CheckAsync(bool manual = true, CancellationToken cancellationToken = default)
     {
-        if (!manual && (!_settings.Current.Updates.CheckAutomatically || !_network.IsOnline))
+        if (!IsSupported || (!manual && (!_settings.Current.Updates.CheckAutomatically || !_network.IsOnline)))
         {
             return UpdateCheckResult.Skipped;
         }
@@ -130,7 +139,7 @@ public sealed partial class UpdateChecker : IDisposable
 
     public void Dispose()
     {
-        _timer.Dispose();
+        _timer?.Dispose();
         _disposing.Cancel();
         _disposing.Dispose();
         _gate.Dispose();

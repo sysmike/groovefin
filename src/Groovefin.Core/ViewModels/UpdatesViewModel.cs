@@ -47,6 +47,9 @@ public sealed partial class UpdatesViewModel : ObservableObject, IDisposable
     [NotifyCanExecuteChangedFor(nameof(CheckNowCommand))]
     public partial bool IsChecking { get; private set; }
 
+    /// <summary>Gets a value indicating whether this copy checks for releases; Settings shows the cards only then (#67).</summary>
+    public bool IsSupported => _checker.IsSupported;
+
     /// <summary>Gets a value indicating whether a newer release is out.</summary>
     public bool HasUpdate => _checker.Available is not null;
 

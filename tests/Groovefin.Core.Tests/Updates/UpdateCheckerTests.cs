@@ -26,6 +26,7 @@ public sealed class UpdateCheckerTests : IDisposable
     {
         _strings.GetString("Updates_NotificationTitle").Returns("Groovefin {0} is available");
         _strings.GetString("Updates_Available").Returns("Groovefin {0} is available.");
+        _source.IsSupported.Returns(true);
         _source.GetLatestAsync(Arg.Any<CancellationToken>()).Returns(Newer);
         _sut = Create("0.9.0-beta1");
     }
@@ -45,7 +46,7 @@ public sealed class UpdateCheckerTests : IDisposable
         _time,
         NullLogger<UpdateChecker>.Instance);
 
-    private int Asked => _source.ReceivedCalls().Count();
+    private int Asked => _source.ReceivedCalls().Count(call => call.GetMethodInfo().Name == nameof(IReleaseSource.GetLatestAsync));
 
     private async Task UntilAsync(Func<bool> condition)
     {
@@ -181,13 +182,39 @@ public sealed class UpdateCheckerTests : IDisposable
     }
 
     [Fact]
-    public async Task A_copy_from_the_Store_is_never_told_about_a_GitHub_release()
+    public async Task A_copy_from_the_Store_never_asks_for_a_release()
     {
-        using var sut = Create("0.9.0", new StoreReleaseSource());
+        var store = Substitute.For<IReleaseSource>();
+        store.IsSupported.Returns(false);
+        using var sut = Create("0.9.0", store);
 
-        (await sut.CheckAsync(cancellationToken: Ct)).Should().Be(UpdateCheckResult.UpToDate);
+        _time.Advance(UpdateChecker.FirstCheckDelay + UpdateChecker.CheckInterval);
+        (await sut.CheckAsync(manual: true, Ct)).Should().Be(UpdateCheckResult.Skipped);
 
+        _ = store.DidNotReceiveWithAnyArgs().GetLatestAsync(Ct);
+        sut.IsSupported.Should().BeFalse();
+        sut.HasChecked.Should().BeFalse();
         sut.Available.Should().BeNull();
-        _notifications.DidNotReceiveWithAnyArgs().Show(default!);
+    }
+
+    [Fact]
+    public void Only_the_Store_source_says_checking_is_not_supported()
+    {
+        new StoreReleaseSource().IsSupported.Should().BeFalse();
+        using var gitHub = new GitHubReleaseSource(new AppVersion("0.9.0", null));
+        gitHub.IsSupported.Should().BeTrue();
+    }
+
+    [Fact]
+    public void The_settings_show_the_updates_only_where_checking_is_supported()
+    {
+        using (var viewModel = new UpdatesViewModel(_sut, _settings, _strings, new ImmediateDispatcher()))
+        {
+            viewModel.IsSupported.Should().BeTrue();
+        }
+
+        using var store = Create("0.9.0", new StoreReleaseSource());
+        using var storeViewModel = new UpdatesViewModel(store, _settings, _strings, new ImmediateDispatcher());
+        storeViewModel.IsSupported.Should().BeFalse();
     }
 }

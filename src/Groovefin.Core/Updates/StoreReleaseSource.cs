@@ -6,5 +6,7 @@ namespace Groovefin.Core.Updates;
 /// </summary>
 public sealed class StoreReleaseSource : IReleaseSource
 {
+    public bool IsSupported => false;
+
     public Task<ReleaseInfo?> GetLatestAsync(CancellationToken cancellationToken) => Task.FromResult<ReleaseInfo?>(null);
 }
