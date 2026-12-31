@@ -202,22 +202,31 @@
                 x:Uid="MainContent"
                 AutomationProperties.AutomationId="MainContent"
                 AutomationProperties.LandmarkType="Main">
-                <Frame x:Name="ContentFrame" />
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                <!--  Errors and other notifications, newest at the bottom.  -->
+                <Frame x:Name="ContentFrame" Grid.Row="1" />
+
+                <!--
+                    Errors and other notifications, newest at the bottom. In their own row above the page, which they
+                    push down instead of covering its heading and controls (#489). After the frame in the tree, so
+                    the tab order stays page first.
+                -->
                 <ItemsControl
                     x:Name="NotificationArea"
                     x:Uid="NotificationArea"
                     MaxWidth="{StaticResource PageContentMaxWidth}"
-                    Margin="36,12,36,0"
-                    VerticalAlignment="Top"
+                    Margin="36,0"
+                    AutomationProperties.AutomationId="NotificationArea"
                     IsTabStop="False"
                     ItemsSource="{x:Bind ViewModel.Notifications}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="notifications:AppNotification">
                             <InfoBar
                                 Title="{x:Bind Title}"
-                                Margin="0,0,0,8"
+                                Margin="0,12,0,0"
                                 CloseButtonClick="OnNotificationCloseButtonClick"
                                 IsOpen="True"
                                 Message="{x:Bind Message}"
